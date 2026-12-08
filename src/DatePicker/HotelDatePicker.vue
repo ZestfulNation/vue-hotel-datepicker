@@ -524,7 +524,7 @@ export default {
       return this.months.slice(0, nbMonthRenderDom)
     },
     isPreventedMaxMonth() {
-      const lastIndexMonthAvailable = this.getMonthDiff(this.startDate, this.lastDateAvailable)
+      const lastIndexMonthAvailable = this.getMonthDiff(this.startDateValue, this.lastDateAvailable)
 
       return this.activeMonthIndex >= lastIndexMonthAvailable - 1
     },
@@ -571,8 +571,19 @@ export default {
         .map(fn)
         .filter((v) => v)
     },
+    startDateValue() {
+      return this.toLocalDate(this.startDate)
+    },
+    endDateValue() {
+      return this.endDate === Infinity ? Infinity : this.toLocalDate(this.endDate)
+    },
     dayOptions() {
-      return { ...this.$props, disabledWeekDaysObject: this.disabledWeekDaysObject }
+      return {
+        ...this.$props,
+        startDate: this.startDateValue,
+        endDate: this.endDateValue,
+        disabledWeekDaysObject: this.disabledWeekDaysObject,
+      }
     },
     numberOfMonths() {
       return this.showSingleMonth ? 1 : 2
@@ -608,7 +619,7 @@ export default {
     },
     firstDayOfWeek(newDay) {
       this.$emit('first-day-of-week-changed', newDay)
-      const startDate = new Date(this.startDate)
+      const startDate = new Date(this.startDateValue)
       const offset = this.numberOfMonths + this.activeMonthIndex
 
       this.generateInitialMonths()
@@ -703,13 +714,13 @@ export default {
 
       if (
         this.checkIn &&
-        (this.getMonthDiff(this.getNextMonth(new Date(this.startDate)), this.checkIn) > 0 ||
-          this.getMonthDiff(this.startDate, this.checkIn) > 0)
+        (this.getMonthDiff(this.getNextMonth(new Date(this.startDateValue)), this.checkIn) > 0 ||
+          this.getMonthDiff(this.startDateValue, this.checkIn) > 0)
       ) {
-        this.createMonth(new Date(this.startDate))
-        const count = this.getMonthDiff(this.startDate, this.checkIn)
+        this.createMonth(new Date(this.startDateValue))
+        const count = this.getMonthDiff(this.startDateValue, this.checkIn)
         const monthCount = this.showSingleMonth ? count - 1 : count
-        let nextMonth = new Date(this.startDate)
+        let nextMonth = new Date(this.startDateValue)
 
         for (let i = 0; i <= monthCount; i++) {
           const tempNextMonth = this.getNextMonth(nextMonth)
@@ -725,10 +736,10 @@ export default {
 
         this.activeMonthIndex += count
       } else {
-        this.createMonth(new Date(this.startDate))
+        this.createMonth(new Date(this.startDateValue))
 
         if (!this.showSingleMonth) {
-          this.createMonth(this.getNextMonth(new Date(this.startDate)))
+          this.createMonth(this.getNextMonth(new Date(this.startDateValue)))
         }
       }
     },
@@ -1268,8 +1279,8 @@ export default {
         )
       }
 
-      if (this.endDate !== Infinity) {
-        if (dayjs(firstDayOfLastMonth[0].date).format('YYYYMM') === dayjs(new Date(this.endDate)).format('YYYYMM')) {
+      if (this.endDateValue !== Infinity) {
+        if (dayjs(firstDayOfLastMonth[0].date).format('YYYYMM') === dayjs(this.endDateValue).format('YYYYMM')) {
           return
         }
       }
@@ -1364,7 +1375,7 @@ export default {
         sortedDates = sortedDates.filter((date) => !halfDays.includes(date))
       }
 
-      sortedDates = sortedDates.map((date) => new Date(date))
+      sortedDates = sortedDates.map((date) => this.toLocalDate(date))
       this.sortedDisabledDates = sortedDates.sort((a, b) => a - b)
       this.checkIncheckOutHalfDay = checkIncheckOutHalfDay
       this.$emit('handle-checkin-checkout-half-day', this.checkIncheckOutHalfDay)
