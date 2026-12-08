@@ -519,7 +519,7 @@ export default {
     },
     isADisabledDay() {
       const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
-      const day = days[this.date.getUTCDay()]
+      const day = days[this.date.getDay()]
 
       return this.options.disabledWeekDaysObject[day]
     },
@@ -568,11 +568,11 @@ export default {
     },
     notAllowedDayDueToNextPeriod(currentPeriod) {
       // Check if the next period is directly after the current period
-      const date = new Date(currentPeriod.endAt)
+      const date = this.toLocalDate(currentPeriod.endAt)
       let nextPeriod = null
 
       this.sortedPeriodDates.forEach((period) => {
-        const dateA = new Date(period.startAt).setHours(0, 0, 0, 0)
+        const dateA = this.toLocalDate(period.startAt).setHours(0, 0, 0, 0)
         const dateB = new Date(date).setHours(0, 0, 0, 0)
 
         if (dateA === dateB) {
@@ -582,7 +582,7 @@ export default {
 
       if (nextPeriod) {
         // Subtract the startAt nextPeriod to the currentPeriod minimumDuration
-        const subtractTimestamp = new Date(nextPeriod.startAt).setHours(0, 0, 0, 0)
+        const subtractTimestamp = this.toLocalDate(nextPeriod.startAt).setHours(0, 0, 0, 0)
         const subtractDate = new Date(subtractTimestamp)
         const resultDate = new Date(subtractDate.setDate(subtractDate.getDate() - currentPeriod.minimumDuration))
 

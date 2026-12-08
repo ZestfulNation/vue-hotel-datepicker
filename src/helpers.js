@@ -18,12 +18,31 @@ const toDayKey = (value) => {
 }
 
 const helpers = {
+  /**
+   * Converts a Date, timestamp or date string into a Date.
+   * Date-only strings (`YYYY-MM-DD`) are parsed as local midnight instead of UTC midnight,
+   * which is what `new Date('YYYY-MM-DD')` does per the ECMAScript spec. Without this, those
+   * strings land on the previous calendar day in time zones west of UTC.
+   */
+  toLocalDate(value) {
+    const match = typeof value === 'string' && ISO_DATE.exec(value)
+
+    if (match) {
+      const [year, month, day] = [Number(match[1]), Number(match[2]) - 1, Number(match[3])]
+      const date = new Date(year, month, day)
+
+      // Reject rolled-over dates such as 2020-02-31 instead of silently moving them to March.
+      return date.getMonth() === month ? date : new Date(NaN)
+    }
+
+    return new Date(value)
+  },
   getNextDate(datesArray, referenceDate) {
-    const now = new Date(referenceDate)
+    const now = this.toLocalDate(referenceDate)
     let closest = Infinity
 
     datesArray.forEach((d) => {
-      const date = new Date(d)
+      const date = this.toLocalDate(d)
 
       if (date >= now && date < closest) {
         closest = d
@@ -37,7 +56,7 @@ const helpers = {
     return closest
   },
   nextDateByDayOfWeek(weekDay, referenceDate, i18n) {
-    const newReferenceDate = new Date(referenceDate)
+    const newReferenceDate = this.toLocalDate(referenceDate)
     let newWeekDay = weekDay.toLowerCase()
     const daysDefault = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
     const days = i18n ? i18n['day-names'] : daysDefault
@@ -71,13 +90,13 @@ const helpers = {
     return this.nextDateByDayOfWeekArray(daysArray, referenceDate, i18n)
   },
   countDays(start, end) {
-    const firstDate = new Date(start)
-    const secondDate = new Date(end)
+    const firstDate = this.toLocalDate(start)
+    const secondDate = this.toLocalDate(end)
 
     return Math.round(Math.abs((firstDate.getTime() - secondDate.getTime()) / ONE_DAY_MS))
   },
   addDays(date, quantity) {
-    const result = new Date(date)
+    const result = this.toLocalDate(date)
 
     result.setDate(result.getDate() + quantity)
 
@@ -168,7 +187,7 @@ const helpers = {
   },
   validateDateBetweenTwoDates(fromDate, toDate, givenDate) {
     const getvalidDate = (d) => {
-      const formatDateAt00 = new Date(d).setHours(0, 0, 0, 0)
+      const formatDateAt00 = this.toLocalDate(d).setHours(0, 0, 0, 0)
 
       return new Date(formatDateAt00)
     }
@@ -177,14 +196,14 @@ const helpers = {
   },
   validateDateBetweenDate(fromDate, givenDate) {
     const getvalidDate = (d) => {
-      return new Date(d)
+      return this.toLocalDate(d)
     }
 
     return getvalidDate(givenDate) <= getvalidDate(fromDate)
   },
   getMonthDiff(d1, d2) {
-    const newD1 = new Date(d1)
-    const newD2 = new Date(d2)
+    const newD1 = this.toLocalDate(d1)
+    const newD2 = this.toLocalDate(d2)
     const d1Y = newD1.getFullYear()
     const d2Y = newD2.getFullYear()
     const d1M = newD1.getMonth()
@@ -231,8 +250,8 @@ const helpers = {
     return new Date(time1) < new Date(time2)
   },
   compareDay(day1, day2) {
-    const date1 = dayjs(new Date(day1)).format('YYYYMMDD')
-    const date2 = dayjs(new Date(day2)).format('YYYYMMDD')
+    const date1 = dayjs(this.toLocalDate(day1)).format('YYYYMMDD')
+    const date2 = dayjs(this.toLocalDate(day2)).format('YYYYMMDD')
 
     if (date1 > date2) {
       return 1

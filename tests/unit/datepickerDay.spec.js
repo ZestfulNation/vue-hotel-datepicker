@@ -62,7 +62,7 @@ const baseOptions = {
   hoveringTooltip: true,
   maxNights: null,
   minNights: 1,
-  startDate: new Date('2020-01-01'),
+  startDate: new Date(2020, 0, 1),
   disabledWeekDaysObject: {
     sunday: false,
     monday: false,
@@ -91,7 +91,7 @@ const mountDay = (props) =>
 describe('Datepicker Day price', () => {
   it('shows the raw price for a nightly period', () => {
     const wrapper = mountDay({
-      date: new Date('2020-09-10'),
+      date: new Date(2020, 8, 10),
       showPrice: true,
       sortedPeriodDates: [{ startAt: '2020-09-01', endAt: '2020-09-30', periodType: 'nightly', price: 100 }],
     })
@@ -101,7 +101,7 @@ describe('Datepicker Day price', () => {
 
   it('divides the price by 7 and applies priceDecimals for a weekly period', () => {
     const wrapper = mountDay({
-      date: new Date('2020-09-10'),
+      date: new Date(2020, 8, 10),
       showPrice: true,
       priceDecimals: 2,
       sortedPeriodDates: [{ startAt: '2020-09-01', endAt: '2020-09-30', periodType: 'weekly_by_saturday', price: 700 }],
@@ -111,7 +111,7 @@ describe('Datepicker Day price', () => {
   })
 
   it('returns an empty string when the date is outside every period', () => {
-    const wrapper = mountDay({ date: new Date('2020-09-10'), showPrice: true, sortedPeriodDates: [] })
+    const wrapper = mountDay({ date: new Date(2020, 8, 10), showPrice: true, sortedPeriodDates: [] })
 
     expect(wrapper.vm.dayPrice).to.equal('')
   })
@@ -124,21 +124,21 @@ describe('Datepicker Day disabling', () => {
       disabledWeekDaysObject: { ...baseOptions.disabledWeekDaysObject, friday: true },
     }
     // 2020-01-03 is a Friday
-    const wrapper = mountDay({ date: new Date('2020-01-03'), options })
+    const wrapper = mountDay({ date: new Date(2020, 0, 3), options })
 
     expect(wrapper.vm.isDisabled).to.equal(true)
     expect(wrapper.vm.disabledClass).to.include('vhd__datepicker__month-day--disabled')
   })
 
   it('disables a day before the configured startDate', () => {
-    const wrapper = mountDay({ date: new Date('2019-12-25') })
+    const wrapper = mountDay({ date: new Date(2019, 11, 25) })
 
     expect(wrapper.vm.isDisabled).to.equal(true)
   })
 
   it('disables a day after the configured endDate', () => {
-    const options = { ...baseOptions, endDate: new Date('2020-01-10') }
-    const wrapper = mountDay({ date: new Date('2020-01-15'), options })
+    const options = { ...baseOptions, endDate: new Date(2020, 0, 10) }
+    const wrapper = mountDay({ date: new Date(2020, 0, 15), options })
 
     expect(wrapper.vm.isDisabled).to.equal(true)
   })
@@ -148,15 +148,15 @@ describe('Datepicker Day bookings', () => {
   const bookings = [{ checkInDate: '2020-01-05', checkOutDate: '2020-01-10', style: {} }]
 
   it('marks a day within a booking as not-allowed', () => {
-    const wrapper = mountDay({ date: new Date('2020-01-07'), bookings })
+    const wrapper = mountDay({ date: new Date(2020, 0, 7), bookings })
 
     expect(wrapper.vm.bookingClass).to.include('vhd__datepicker__month-day--not-allowed')
   })
 
   it('emits booking-clicked instead of day-clicked when a booked day is clicked', () => {
-    const wrapper = mountDay({ date: new Date('2020-01-07'), bookings })
+    const wrapper = mountDay({ date: new Date(2020, 0, 7), bookings })
 
-    wrapper.vm.dayClicked({}, new Date('2020-01-07'))
+    wrapper.vm.dayClicked({}, new Date(2020, 0, 7))
 
     expect(wrapper.emitted('booking-clicked')).to.not.equal(undefined)
     expect(wrapper.emitted('day-clicked')).to.equal(undefined)
@@ -166,7 +166,7 @@ describe('Datepicker Day bookings', () => {
 describe('Datepicker Day half-day class', () => {
   it('flags a half check-in day', () => {
     const wrapper = mountDay({
-      date: new Date('2020-01-05'),
+      date: new Date(2020, 0, 5),
       checkIncheckOutHalfDay: { '2020-01-05': { checkIn: true } },
     })
 
