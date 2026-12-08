@@ -76,6 +76,15 @@ describe('Datepicker Helpers', () => {
     it('should return a negative number of days when the second date is before the first', () => {
       expect(DatepickerHelpers.getDayDiff('10-15-2017', '10-10-2017')).to.equal(-5)
     })
+    it('should ignore the time of day and compare calendar days only', () => {
+      expect(DatepickerHelpers.getDayDiff(new Date(2026, 2, 8, 23, 59), new Date(2026, 2, 9, 0, 1))).to.equal(1)
+      expect(DatepickerHelpers.getDayDiff(new Date(2026, 2, 8, 0, 0), new Date(2026, 2, 8, 23, 59))).to.equal(0)
+    })
+    it('should accept YYYY-MM-DD strings (the format used by disabledDates)', () => {
+      expect(DatepickerHelpers.getDayDiff('2026-03-29', '2026-03-30')).to.equal(1)
+      expect(DatepickerHelpers.getDayDiff('2026-10-25', '2026-10-26')).to.equal(1)
+      expect(DatepickerHelpers.getDayDiff('2026-03-31', '2026-03-28')).to.equal(-3)
+    })
   })
 
   describe('validateDateBetweenTwoDates', () => {

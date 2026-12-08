@@ -1,5 +1,22 @@
 import dayjs from './dayjs'
 
+const ONE_DAY_MS = 24 * 60 * 60 * 1000
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/
+
+// Calendar-day key (UTC midnight of the date's Y/M/D). ISO date-only strings ("YYYY-MM-DD") are read as-is because
+// `new Date()` parses them as UTC midnight, so reading local components from them would shift the day in some zones.
+const toDayKey = (value) => {
+  const match = typeof value === 'string' && ISO_DATE.exec(value)
+
+  if (match) {
+    return Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+  }
+
+  const date = new Date(value)
+
+  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
+}
+
 const helpers = {
   getNextDate(datesArray, referenceDate) {
     const now = new Date(referenceDate)
@@ -54,11 +71,10 @@ const helpers = {
     return this.nextDateByDayOfWeekArray(daysArray, referenceDate, i18n)
   },
   countDays(start, end) {
-    const oneDay = 24 * 60 * 60 * 1000
     const firstDate = new Date(start)
     const secondDate = new Date(end)
 
-    return Math.round(Math.abs((firstDate.getTime() - secondDate.getTime()) / oneDay))
+    return Math.round(Math.abs((firstDate.getTime() - secondDate.getTime()) / ONE_DAY_MS))
   },
   addDays(date, quantity) {
     const result = new Date(date)
@@ -67,11 +83,12 @@ const helpers = {
 
     return result
   },
+  /**
+   * Calendar-day difference (d2 - d1), signed. The time of day is ignored, and DST transitions (23h/25h days) do not
+   * affect the result. "YYYY-MM-DD" strings are treated as calendar dates, other values as local dates.
+   */
   getDayDiff(d1, d2) {
-    const t2 = new Date(d2).getTime()
-    const t1 = new Date(d1).getTime()
-
-    return parseInt((t2 - t1) / (24 * 3600 * 1000), 10)
+    return (toDayKey(d2) - toDayKey(d1)) / ONE_DAY_MS
   },
   getFirstDay(date, firstDayOfWeek) {
     const firstDay = this.getFirstDayOfMonth(date)
