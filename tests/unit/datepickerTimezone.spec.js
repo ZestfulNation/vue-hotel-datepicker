@@ -37,4 +37,40 @@ describe('Datepicker Helpers time zone handling', () => {
       expect(DatepickerHelpers.getMonthDiff('2020-01-01', new Date(2020, 1, 15))).to.equal(1)
     })
   })
+
+  describe('toLocalDate with invalid calendar dates', () => {
+    it('returns an Invalid Date for a rolled-over date such as 2020-02-31', () => {
+      expect(Number.isNaN(DatepickerHelpers.toLocalDate('2020-02-31').getTime())).to.equal(true)
+    })
+  })
+
+  describe('helpers that receive date-only strings', () => {
+    it('validateDateBetweenTwoDates includes the first day and excludes the day after the last', () => {
+      expect(DatepickerHelpers.validateDateBetweenTwoDates('2020-01-05', '2020-01-10', new Date(2020, 0, 4))).to.equal(
+        false,
+      )
+      expect(DatepickerHelpers.validateDateBetweenTwoDates('2020-01-05', '2020-01-10', new Date(2020, 0, 5))).to.equal(
+        true,
+      )
+      expect(DatepickerHelpers.validateDateBetweenTwoDates('2020-01-05', '2020-01-10', new Date(2020, 0, 10))).to.equal(
+        true,
+      )
+      expect(DatepickerHelpers.validateDateBetweenTwoDates('2020-01-05', '2020-01-10', new Date(2020, 0, 11))).to.equal(
+        false,
+      )
+    })
+
+    it('countDays counts calendar days between two strings', () => {
+      expect(DatepickerHelpers.countDays('2020-01-05', '2020-01-10')).to.equal(5)
+    })
+
+    it('addDays adds days to the local calendar day of a string', () => {
+      expect(DatepickerHelpers.addDays('2020-01-05', 2)).to.eql(new Date(2020, 0, 7))
+    })
+
+    it('getNextDate returns the closest date on or after the reference string', () => {
+      expect(DatepickerHelpers.getNextDate(['2020-01-04', '2020-01-06'], '2020-01-05')).to.equal('2020-01-06')
+      expect(DatepickerHelpers.getNextDate(['2020-01-05'], '2020-01-05')).to.equal('2020-01-05')
+    })
+  })
 })
