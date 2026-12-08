@@ -28,6 +28,11 @@ describe('Datepicker Helpers', () => {
     it('should correctly count the number of days between two given dates', () => {
       expect(DatepickerHelpers.countDays('10-10-2017', '10-15-2017')).to.equal(5)
     })
+    it('should count one day across DST transitions (23h and 25h days)', () => {
+      expect(DatepickerHelpers.countDays(new Date(2026, 2, 8), new Date(2026, 2, 9))).to.equal(1)
+      expect(DatepickerHelpers.countDays(new Date(2026, 10, 1), new Date(2026, 10, 2))).to.equal(1)
+      expect(DatepickerHelpers.countDays(new Date(2026, 2, 7), new Date(2026, 2, 9))).to.equal(2)
+    })
   })
 
   describe('addDays', () => {
@@ -75,6 +80,24 @@ describe('Datepicker Helpers', () => {
     })
     it('should return a negative number of days when the second date is before the first', () => {
       expect(DatepickerHelpers.getDayDiff('10-15-2017', '10-10-2017')).to.equal(-5)
+    })
+    // Regression tests for https://github.com/ZestfulNation/vue-hotel-datepicker/issues/351
+    // These dates cross DST transitions in zones such as America/New_York (they are plain calendar math elsewhere).
+    it('should count one day across the spring-forward DST transition (23h day)', () => {
+      expect(DatepickerHelpers.getDayDiff(new Date(2026, 2, 8), new Date(2026, 2, 9))).to.equal(1)
+    })
+    it('should count two days across the spring-forward DST transition', () => {
+      expect(DatepickerHelpers.getDayDiff(new Date(2026, 2, 7), new Date(2026, 2, 9))).to.equal(2)
+    })
+    it('should count one day across the fall-back DST transition (25h day)', () => {
+      expect(DatepickerHelpers.getDayDiff(new Date(2026, 10, 1), new Date(2026, 10, 2))).to.equal(1)
+    })
+    it('should ignore the time of day and compare calendar days only', () => {
+      expect(DatepickerHelpers.getDayDiff(new Date(2026, 2, 8, 23, 59), new Date(2026, 2, 9, 0, 1))).to.equal(1)
+      expect(DatepickerHelpers.getDayDiff(new Date(2026, 2, 8, 0, 0), new Date(2026, 2, 8, 23, 59))).to.equal(0)
+    })
+    it('should return a negative number of days across DST when the second date is before the first', () => {
+      expect(DatepickerHelpers.getDayDiff(new Date(2026, 2, 9), new Date(2026, 2, 8))).to.equal(-1)
     })
   })
 

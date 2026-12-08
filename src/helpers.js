@@ -68,10 +68,13 @@ const helpers = {
     return result
   },
   getDayDiff(d1, d2) {
-    const t2 = new Date(d2).getTime()
-    const t1 = new Date(d1).getTime()
+    const a = new Date(d1)
+    const b = new Date(d2)
+    // Compare calendar days (local Y/M/D) through UTC so DST transitions (23h/25h days) cannot skew the result
+    const utc1 = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())
+    const utc2 = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate())
 
-    return parseInt((t2 - t1) / (24 * 3600 * 1000), 10)
+    return (utc2 - utc1) / (24 * 3600 * 1000)
   },
   getFirstDay(date, firstDayOfWeek) {
     const firstDay = this.getFirstDayOfMonth(date)
