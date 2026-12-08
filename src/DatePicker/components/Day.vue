@@ -519,7 +519,7 @@ export default {
     },
     isADisabledDay() {
       const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
-      const day = days[this.date.getUTCDay()]
+      const day = days[this.date.getDay()]
 
       return this.options.disabledWeekDaysObject[day]
     },

@@ -92,7 +92,7 @@ describe('Datepicker Props', () => {
     it('emits booking-clicked with the event, date and booking', () => {
       const wrapper = mount(Datepicker)
       const booking = { checkInDate: '2020-01-05', checkOutDate: '2020-01-10' }
-      const date = new Date('2020-01-05')
+      const date = new Date(2020, 0, 5)
 
       wrapper.vm.handleBookingClicked('event', date, booking)
 
@@ -197,7 +197,7 @@ describe('Datepicker Props', () => {
         props: { startDate: '2020-01-01', halfDay: false, disabledDates: ['2020-01-20', '2020-01-05'] },
       })
 
-      expect(wrapper.vm.sortedDisabledDates).to.eql([new Date('2020-01-05'), new Date('2020-01-20')])
+      expect(wrapper.vm.sortedDisabledDates).to.eql([new Date(2020, 0, 5), new Date(2020, 0, 20)])
       wrapper.unmount()
     })
 
@@ -211,7 +211,7 @@ describe('Datepicker Props', () => {
         },
       })
 
-      expect(wrapper.vm.sortedDisabledDates).to.eql([new Date('2020-01-05'), new Date('2020-01-20')])
+      expect(wrapper.vm.sortedDisabledDates).to.eql([new Date(2020, 0, 5), new Date(2020, 0, 20)])
       wrapper.unmount()
     })
   })
@@ -244,7 +244,7 @@ describe('Datepicker Props', () => {
       const wrapper = mount(Datepicker, { props: { startDate: '2020-01-01' } })
 
       expect(wrapper.vm.showClearSelectionButton).to.equal(false)
-      wrapper.vm.checkIn = new Date('2020-01-05')
+      wrapper.vm.checkIn = new Date(2020, 0, 5)
       await nextTick()
       expect(wrapper.vm.showClearSelectionButton).to.equal(true)
       wrapper.unmount()
@@ -253,7 +253,7 @@ describe('Datepicker Props', () => {
     it('never shows the clear button when false', async () => {
       const wrapper = mount(Datepicker, { props: { startDate: '2020-01-01', displayClearButton: false } })
 
-      wrapper.vm.checkIn = new Date('2020-01-05')
+      wrapper.vm.checkIn = new Date(2020, 0, 5)
       await nextTick()
       expect(wrapper.vm.showClearSelectionButton).to.equal(false)
       wrapper.unmount()
@@ -266,7 +266,7 @@ describe('Datepicker Props', () => {
         props: { startDate: '2020-01-01', enableCheckout: true, disabledDates: ['2020-01-10'] },
       })
 
-      wrapper.vm.handleDayClick({}, new Date('2020-01-05'), '2020-01-05', false)
+      wrapper.vm.handleDayClick({}, new Date(2020, 0, 5), '2020-01-05', false)
 
       expect(wrapper.vm.nextDisabledDate).to.equal(Infinity)
       wrapper.unmount()
@@ -275,8 +275,8 @@ describe('Datepicker Props', () => {
 
   describe('endingDateValue / startingDateValue', () => {
     it('initializes checkIn and checkOut from the props', () => {
-      const startingDateValue = new Date('2020-01-05')
-      const endingDateValue = new Date('2020-01-10')
+      const startingDateValue = new Date(2020, 0, 5)
+      const endingDateValue = new Date(2020, 0, 10)
       const wrapper = mount(Datepicker, { props: { startingDateValue, endingDateValue } })
 
       expect(wrapper.vm.checkIn).to.equal(startingDateValue)
@@ -287,11 +287,11 @@ describe('Datepicker Props', () => {
     it('updates checkIn/checkOut when the props change', async () => {
       const wrapper = mount(Datepicker)
 
-      await wrapper.setProps({ startingDateValue: new Date('2020-02-01') })
-      expect(wrapper.vm.checkIn).to.eql(new Date('2020-02-01'))
+      await wrapper.setProps({ startingDateValue: new Date(2020, 1, 1) })
+      expect(wrapper.vm.checkIn).to.eql(new Date(2020, 1, 1))
 
-      await wrapper.setProps({ endingDateValue: new Date('2020-02-10') })
-      expect(wrapper.vm.checkOut).to.eql(new Date('2020-02-10'))
+      await wrapper.setProps({ endingDateValue: new Date(2020, 1, 10) })
+      expect(wrapper.vm.checkOut).to.eql(new Date(2020, 1, 10))
       wrapper.unmount()
     })
   })
@@ -313,7 +313,7 @@ describe('Datepicker Props', () => {
         props: { modelValue: true, startDate: '2020-01-01', format: 'DD/MM/YYYY' },
       })
 
-      wrapper.vm.checkIn = new Date('2020-01-05')
+      wrapper.vm.checkIn = new Date(2020, 0, 5)
       await nextTick()
 
       expect(wrapper.find('[data-qa="vhd__datepickerInput"]').text()).to.equal('05/01/2020')
@@ -447,7 +447,7 @@ describe('Datepicker Props', () => {
   describe('lastDateAvailable', () => {
     it('prevents pagination once the last available month is reached', () => {
       const wrapper = mount(Datepicker, {
-        props: { startDate: '2020-01-01', lastDateAvailable: new Date('2020-02-15') },
+        props: { startDate: '2020-01-01', lastDateAvailable: new Date(2020, 1, 15) },
       })
 
       expect(wrapper.vm.isPreventedMaxMonth).to.equal(true)
@@ -456,7 +456,7 @@ describe('Datepicker Props', () => {
 
     it('allows pagination when the last available date is far away', () => {
       const wrapper = mount(Datepicker, {
-        props: { startDate: '2020-01-01', lastDateAvailable: new Date('2021-01-01') },
+        props: { startDate: '2020-01-01', lastDateAvailable: new Date(2021, 0, 1) },
       })
 
       expect(wrapper.vm.isPreventedMaxMonth).to.equal(false)
@@ -468,9 +468,9 @@ describe('Datepicker Props', () => {
     it('disables dates beyond maxNights after check-in', () => {
       const wrapper = mount(Datepicker, { props: { startDate: '2020-01-01', maxNights: 3 } })
 
-      wrapper.vm.handleDayClick({}, new Date('2020-01-05'), '2020-01-05', false)
+      wrapper.vm.handleDayClick({}, new Date(2020, 0, 5), '2020-01-05', false)
 
-      expect(wrapper.vm.nextDisabledDate).to.eql(new Date('2020-01-09'))
+      expect(wrapper.vm.nextDisabledDate).to.eql(new Date(2020, 0, 9))
       wrapper.unmount()
     })
   })
@@ -493,7 +493,7 @@ describe('Datepicker Props', () => {
         },
       })
 
-      wrapper.vm.handleDayClick({}, new Date('2020-06-10'), '2020-06-10', false)
+      wrapper.vm.handleDayClick({}, new Date(2020, 5, 10), '2020-06-10', false)
 
       expect(wrapper.vm.minNightCount).to.equal(4)
       wrapper.unmount()
@@ -509,7 +509,7 @@ describe('Datepicker Props', () => {
         },
       })
 
-      wrapper.vm.handleDayClick({}, new Date('2020-10-04'), '2020-10-04', false)
+      wrapper.vm.handleDayClick({}, new Date(2020, 9, 4), '2020-10-04', false)
 
       expect(wrapper.vm.minNightCount).to.equal(14)
       wrapper.unmount()
@@ -673,7 +673,7 @@ describe('Datepicker Props', () => {
 
     it('sets checkOut equal to checkIn when a day is clicked', () => {
       const wrapper = mount(Datepicker, { props: { startDate: '2020-01-01', singleDaySelection: true } })
-      const date = new Date('2020-01-10')
+      const date = new Date(2020, 0, 10)
 
       wrapper.vm.handleDayClick({}, date, '2020-01-10', false)
 
@@ -751,26 +751,26 @@ describe('Datepicker Events', () => {
   it('emits check-in-changed when the check-in date is set', async () => {
     const wrapper = mount(Datepicker, { props: { startDate: '2020-01-01' } })
 
-    wrapper.vm.checkIn = new Date('2020-01-05')
+    wrapper.vm.checkIn = new Date(2020, 0, 5)
     await nextTick()
 
-    expect(wrapper.emitted('check-in-changed')[0]).to.eql([new Date('2020-01-05')])
+    expect(wrapper.emitted('check-in-changed')[0]).to.eql([new Date(2020, 0, 5)])
     wrapper.unmount()
   })
 
   it('emits check-out-changed when the check-out date is set', async () => {
     const wrapper = mount(Datepicker, { props: { startDate: '2020-01-01' } })
 
-    wrapper.vm.checkOut = new Date('2020-01-10')
+    wrapper.vm.checkOut = new Date(2020, 0, 10)
     await nextTick()
 
-    expect(wrapper.emitted('check-out-changed')[0]).to.eql([new Date('2020-01-10')])
+    expect(wrapper.emitted('check-out-changed')[0]).to.eql([new Date(2020, 0, 10)])
     wrapper.unmount()
   })
 
   it('emits day-clicked with the date, formatted date and next disabled date', () => {
     const wrapper = mount(Datepicker, { props: { startDate: '2020-01-01' } })
-    const date = new Date('2020-01-05')
+    const date = new Date(2020, 0, 5)
 
     wrapper.vm.handleDayClick({}, date, '2020-01-05', false)
 
@@ -780,8 +780,8 @@ describe('Datepicker Events', () => {
 
   it('emits period-selected when the check-out day is clicked', () => {
     const wrapper = mount(Datepicker, { props: { startDate: '2020-01-01' } })
-    const checkIn = new Date('2020-01-05')
-    const checkOut = new Date('2020-01-10')
+    const checkIn = new Date(2020, 0, 5)
+    const checkOut = new Date(2020, 0, 10)
     const event = {}
 
     wrapper.vm.handleDayClick(event, checkIn, '2020-01-05', false)
@@ -821,6 +821,35 @@ describe('Datepicker Events', () => {
     wrapper.vm.renderNextMonth()
 
     expect(wrapper.emitted('next-month-rendered')[0]).to.eql([new Date(2020, 2, 1)])
+    wrapper.unmount()
+  })
+})
+
+// Date-only strings (YYYY-MM-DD) must map to the same local calendar day in every time zone.
+// `new Date('2020-01-01')` is UTC midnight, which is still Dec 31 west of UTC.
+describe('Datepicker date-only string props', () => {
+  it('starts the calendar on the month of a startDate string', () => {
+    const wrapper = mount(Datepicker, { props: { modelValue: true, startDate: '2020-01-01', alwaysVisible: true } })
+
+    expect(wrapper.vm.months[0].days.find((day) => day.belongsToThisMonth).date).to.eql(new Date(2020, 0, 1))
+    expect(wrapper.vm.dayOptions.startDate).to.eql(new Date(2020, 0, 1))
+    wrapper.unmount()
+  })
+
+  it('normalizes an endDate string to the local calendar day', () => {
+    const wrapper = mount(Datepicker, { props: { startDate: '2020-01-01', endDate: '2020-01-10' } })
+
+    expect(wrapper.vm.dayOptions.endDate).to.eql(new Date(2020, 0, 10))
+    wrapper.unmount()
+  })
+
+  it('disables the exact days listed in disabledDates', () => {
+    const wrapper = mount(Datepicker, {
+      props: { startDate: '2020-01-01', halfDay: false, disabledDates: ['2020-01-05'] },
+    })
+    const [disabled] = wrapper.vm.sortedDisabledDates
+
+    expect([disabled.getFullYear(), disabled.getMonth(), disabled.getDate()]).to.eql([2020, 0, 5])
     wrapper.unmount()
   })
 })

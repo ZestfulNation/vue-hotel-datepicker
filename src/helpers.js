@@ -1,6 +1,22 @@
 import dayjs from './dayjs'
 
+const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/
 const helpers = {
+  /**
+   * Converts a Date, timestamp or date string into a Date.
+   * Date-only strings (`YYYY-MM-DD`) are parsed as local midnight instead of UTC midnight,
+   * which is what `new Date('YYYY-MM-DD')` does per the ECMAScript spec. Without this, those
+   * strings land on the previous calendar day in time zones west of UTC.
+   */
+  toLocalDate(value) {
+    if (typeof value === 'string' && DATE_ONLY_REGEX.test(value)) {
+      const [year, month, day] = value.split('-').map(Number)
+
+      return new Date(year, month - 1, day)
+    }
+
+    return new Date(value)
+  },
   getNextDate(datesArray, referenceDate) {
     const now = new Date(referenceDate)
     let closest = Infinity
@@ -166,8 +182,8 @@ const helpers = {
     return getvalidDate(givenDate) <= getvalidDate(fromDate)
   },
   getMonthDiff(d1, d2) {
-    const newD1 = new Date(d1)
-    const newD2 = new Date(d2)
+    const newD1 = this.toLocalDate(d1)
+    const newD2 = this.toLocalDate(d2)
     const d1Y = newD1.getFullYear()
     const d2Y = newD2.getFullYear()
     const d1M = newD1.getMonth()
@@ -214,8 +230,8 @@ const helpers = {
     return new Date(time1) < new Date(time2)
   },
   compareDay(day1, day2) {
-    const date1 = dayjs(new Date(day1)).format('YYYYMMDD')
-    const date2 = dayjs(new Date(day2)).format('YYYYMMDD')
+    const date1 = dayjs(this.toLocalDate(day1)).format('YYYYMMDD')
+    const date2 = dayjs(this.toLocalDate(day2)).format('YYYYMMDD')
 
     if (date1 > date2) {
       return 1
