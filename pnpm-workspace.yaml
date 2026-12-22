@@ -1,0 +1,8 @@
+packages:
+  - "."
+
+# pnpm 11+ reads overrides from here; pnpm 9 (used in CI) reads "pnpm.overrides"
+# in package.json. Keep the two lists identical.
+overrides:
+  "editorconfig>minimatch": "~11.0.10"
+  "js-beautify>glob": "^14.0.6"
