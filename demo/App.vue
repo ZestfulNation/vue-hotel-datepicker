@@ -178,8 +178,9 @@
                 <span class="props__default"
                   >default <code>{{ p.default }}</code></span
                 >
-                <span v-if="p.deprecated" class="props__flag"
-                  >Deprecated · Use <span>{{ p.deprecated }}</span> instead.</span
+                <span v-if="p.alias" class="props__flag"
+                  >Alias · Prefer <span>{{ p.alias }}</span
+                  >.</span
                 >
               </dt>
               <dd>

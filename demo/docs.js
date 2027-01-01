@@ -56,7 +56,7 @@ export const props = [
     type: 'Array',
     default: '[]',
     desc: 'Day names to disable, such as `Monday`. Depends on the translated names.',
-    deprecated: 'disabledWeekDays',
+    alias: 'disabledWeekDays',
   },
   {
     name: 'disabledWeekDays',

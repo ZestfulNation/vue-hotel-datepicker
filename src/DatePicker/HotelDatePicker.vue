@@ -700,7 +700,7 @@ export default {
     handleBookingClicked(event, date, currentBooking) {
       this.$emit('booking-clicked', event, date, currentBooking)
       /**
-       * @deprecated since v4.0.0 beta 11
+       * Alias of the kebab-case event above, kept for backwards compatibility.
        */
       this.$emit('bookingClicked', event, date, currentBooking)
     },
@@ -864,7 +864,7 @@ export default {
         this.checkOut = date
         this.$emit('period-selected', event, this.checkIn, this.checkOut)
         /**
-         * @deprecated since v4.0.0 beta 11
+         * Alias of the kebab-case event above, kept for backwards compatibility.
          */
         this.$emit('periodSelected', event, this.checkIn, this.checkOut)
       } else {
@@ -885,7 +885,7 @@ export default {
       this.hoveringDate = date
       this.$emit('day-clicked', date, formatDate, nextDisabledDate)
       /**
-       * @deprecated since v4.0.0 beta 11
+       * Alias of the kebab-case event above, kept for backwards compatibility.
        */
       this.$emit('dayClicked', date, formatDate, nextDisabledDate)
     },
@@ -1305,7 +1305,7 @@ export default {
       this.checkIncheckOutHalfDay = checkIncheckOutHalfDay
       this.$emit('handle-checkin-checkout-half-day', this.checkIncheckOutHalfDay)
       /**
-       * @deprecated since v4.0.0 beta 11
+       * Alias of the kebab-case event above, kept for backwards compatibility.
        */
       this.$emit('handleCheckinCheckoutHalfDay', this.checkIncheckOutHalfDay)
     },

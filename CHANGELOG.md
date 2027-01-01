@@ -1,5 +1,22 @@
 # Changelog
 
+# v6.0.0 - Unreleased:
+No breaking changes to the props, events, methods, CSS classes or rendered DOM. Everything that worked in v5 keeps working. The major version marks the internal rework and the packaging changes below. See [MIGRATION.md](MIGRATION.md).
+
+- **Fix**: clicking a day froze the page when `disabledWeekDays` or `disabledDaysOfWeek` was set and no `disabledDates` matched. The English weekday key was looked up in `i18n['day-names']` (`Sun`, `Mon`...) and the search never ended
+- **Fix**: the 1s polling behind `height-changed` was never stopped when the picker was unmounted, and only the last mounted picker kept emitting it. It is now per picker and stops on unmount
+- **Fix**: click outside and `Esc` stopped working if the window was mobile-sized when the picker mounted and was resized to desktop size afterwards (touch listeners are gated the same way)
+- **Fix**: pickers with different `i18n` on the same page used the language of the last one mounted. Each `i18n` object now gets its own dayjs locale
+- **Fix**: `renderNextMonth` was throttled through state shared by every picker on the page
+- **Fix**: `perioddates="[object Object]"` is no longer rendered as an attribute on the month element
+- **Fix**: package `exports` now include `vue-hotel-datepicker/dist/vueHotelDatepicker.css` (also `vue-hotel-datepicker/style.css`). The import shown in the README failed with `ERR_PACKAGE_PATH_NOT_EXPORTED`
+- **Feat**: TypeScript declarations (`types/index.d.ts`) with the props, `i18n`, bookings and periods, and the methods available through a template ref
+- **Feat**: prop validators (`firstDayOfWeek` 0 to 6, `minNights`, `maxNights`, `priceDecimals`) and an `emits` declaration on every component. Invalid values only produce a development warning
+- **Change**: `vue` is now a `peerDependency` (`^3.4.0`) instead of a dependency, so installing the picker can no longer bring a second copy of Vue. `lodash.throttle` and `postcss` are no longer dependencies. The UMD bundle is 4.7 kB smaller
+- **Change**: `disabledDaysOfWeek` and the camelCase events (`bookingClicked`, `dayClicked`, `periodSelected`, `handleCheckinCheckoutHalfDay`) are no longer marked as deprecated. They are aliases of `disabledWeekDays` and of the kebab-case events, they keep working, and the docs recommend the new names
+- **Internal**: date helpers are pure functions in `src/utils/date.js`. `HotelDatePicker` renders both month lists from one set of props, and the period lookup, locale handling and throttle are in `src/utils/`. The demo moved from `src/` to `demo/` and is no longer published to npm
+- Tests: golden master snapshots of the rendered DOM (42 scenarios and 1080 `Day` combinations) generated from v5.1.5, characterization tests for the aliases and for each fixed defect, and a regression test for the weekday freeze. CI now runs lint and the tests in UTC, America/New_York, Europe/Madrid, Australia/Sydney and Atlantic/Azores
+
 # v5.1.4 - 2026-12-08:
 - **Fix**: `getDayDiff` now compares calendar days, so `minNights` is enforced correctly across DST transitions. Previously the day before the first valid check-out could be clicked after a spring-forward change, allowing stays shorter than `minNights` (#351, #354)
 - **Fix**: `YYYY-MM-DD` strings passed to `startDate`, `endDate` and `disabledDates` are now read as local calendar days instead of UTC midnight. West of UTC they used to resolve to the previous day (#355)

@@ -9,6 +9,8 @@ A responsive date range picker for Vue.js that displays the number of nights sel
 ## Note:
 Since `v5.0.0` this component requires **Vue 3** (`vue: ^3.4.0`). If you're on Vue 2, use `vue-hotel-datepicker@4.x`.
 
+Upgrading from v5? There are no breaking changes to the props, events or CSS classes. See [MIGRATION.md](MIGRATION.md).
+
 ## Documentation
 https://zestfulnation.github.io/vue-hotel-datepicker/#docs
 
@@ -66,7 +68,7 @@ export default {
 |**closeDatepickerOnClickOutside**|`Boolean`|`true`|Closes the date picker when the user clicks outside the date picker.
 |**disableCheckoutOnCheckin**|`Boolean`|`false`|If set to true, disable checkout on the same date has checkin.
 |**disabledDates**|`Array`|`[]`|An array of strings in this format: `YYYY-MM-DD`. All the dates passed to the list will be disabled.
-|**disabledDaysOfWeek**|`Array`|`[]`| **DEPRECATED**: An array of strings in this format: `['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']`. All the days passed to the list will be disabled. It depends on the translated names.
+|**disabledDaysOfWeek**|`Array`|`[]`| Alias of `disabledWeekDays` that keeps working. An array of strings in this format: `['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']`. All the days passed to the list will be disabled. It depends on the translated names.
 |**disabledWeekDays**|`Object`|`{}`| An object with the following properties: `sunday`, `monday`, `tuesday`, `wednesday`, `thursday`, `friday`, `saturday`, the value indicates if that day is disabled (true) or enabled (false).
 |**displayClearButton**|`Boolean`|`true`|If set to true, displays a clear button on the right side of the input if there are dates set.
 |**enableCheckout**|`Boolean`|`false`|If `true`, allows the checkout on a disabled date.
@@ -226,6 +228,8 @@ bookings: [
 |<span style="white-space: pre;">`handle-checkin-checkout-half-day`</span>| `Object` | Emitted on [`beforeMount`, `clear-selection`, `checkout`]. Param: Object of checkin-checkout date.
 |`next-month-rendered`|  | Emitted every time the next month is rendered.
 |`period-selected`| `Event`, `Date`, `Date`  | Emitted every time when a checkOut is clicked. Params: Mouse Event, checkIn, checkOut
+
+Some events are also emitted with a camelCase name (`bookingClicked`, `dayClicked`, `periodSelected`, `handleCheckinCheckoutHalfDay`). They are aliases that keep working, emitted together with the kebab-case event and with the same params. Prefer the kebab-case names listed above.
 
 ### `booking-clicked` examples
 ```js
