@@ -166,9 +166,23 @@ export const dateFormater = (date, format, locale) => {
 
 export const isDateLessOrEquals = (time1, time2) => new Date(time1) < new Date(time2)
 
+const pad = (value, length) => String(value).padStart(length, '0')
+
+// Sortable "YYYYMMDD" key of the local calendar day. Invalid dates get the same text dayjs prints for them, so the
+// comparison order of invalid values stays what it was when this used dayjs(...).format('YYYYMMDD').
+const dayStamp = (value) => {
+  const date = toLocalDate(value)
+
+  if (Number.isNaN(date.getTime())) {
+    return 'Invalid Date'
+  }
+
+  return `${pad(date.getFullYear(), 4)}${pad(date.getMonth() + 1, 2)}${pad(date.getDate(), 2)}`
+}
+
 export const compareDay = (day1, day2) => {
-  const date1 = dayjs(toLocalDate(day1)).format('YYYYMMDD')
-  const date2 = dayjs(toLocalDate(day2)).format('YYYYMMDD')
+  const date1 = dayStamp(day1)
+  const date2 = dayStamp(day2)
 
   if (date1 > date2) {
     return 1

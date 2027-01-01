@@ -36,6 +36,7 @@
 <script>
 import dayjs from '../../dayjs'
 import Helpers from '../../helpers'
+import { findPeriodForDay } from '../../utils/periods'
 import BookingBullet from './BookingBullet.vue'
 import Price from './Price.vue'
 
@@ -388,16 +389,7 @@ export default {
       return 'vhd__datepicker__month-day--valid'
     },
     checkinCheckoutClass() {
-      let currentPeriod = null
-
-      this.sortedPeriodDates.forEach((d) => {
-        if (
-          d.endAt !== this.formatDate &&
-          (d.startAt === this.formatDate || this.validateDateBetweenTwoDates(d.startAt, d.endAt, this.formatDate))
-        ) {
-          currentPeriod = d
-        }
-      })
+      const currentPeriod = findPeriodForDay(this.sortedPeriodDates, this.formatDate)
 
       if (
         this.nextPeriodDisableDates
