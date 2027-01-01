@@ -152,6 +152,7 @@ import Month from './components/Month.vue'
 import DateInput from './components/DateInput.vue'
 import Helpers from '../helpers'
 import i18nDefaults from '../assets/i18n/en'
+import { DAY_NAMES } from '../utils/date'
 import { getLocaleName } from '../utils/locale'
 import { findPeriodForDay } from '../utils/periods'
 import throttle from '../utils/throttle'
@@ -415,20 +416,13 @@ export default {
       return []
     },
     duplicateBookingDates() {
-      return this.baseHalfDayDates.filter(
-        (
-          (newArr) => (date) =>
-            newArr.has(date) || !newArr.add(date)
-        )(new Set()),
-      )
+      const seen = new Set()
+
+      return this.baseHalfDayDates.filter((date) => seen.has(date) || !seen.add(date))
     },
     baseHalfDayDates() {
       if (this.sortBookings.length > 0) {
-        const bookings = this.sortBookings.map((x) => [x.checkInDate, x.checkOutDate])
-
-        return bookings.reduce((a, b) => {
-          return a.concat(b)
-        })
+        return this.sortBookings.flatMap((booking) => [booking.checkInDate, booking.checkOutDate])
       }
 
       return this.disabledDates
@@ -488,40 +482,15 @@ export default {
     },
     disabledWeekDaysObject() {
       const disabledDays = this.disabledDaysOfWeek.map((d) => d.toLowerCase())
-      // const names = this.i18n['day-names']
-      const names = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
-      const SUNDAY = names[0]
-      const MONDAY = names[1]
-      const TUESDAY = names[2]
-      const WEDNESDAY = names[3]
-      const THURSDAY = names[4]
-      const FRIDAY = names[5]
-      const SATURDAY = names[6]
-      // The order of _default is important!
-      const disabledWeekDaysObject = {
-        sunday: disabledDays.includes(SUNDAY),
-        monday: disabledDays.includes(MONDAY),
-        tuesday: disabledDays.includes(TUESDAY),
-        wednesday: disabledDays.includes(WEDNESDAY),
-        thursday: disabledDays.includes(THURSDAY),
-        friday: disabledDays.includes(FRIDAY),
-        saturday: disabledDays.includes(SATURDAY),
-      }
+      // The order of DAY_NAMES matters: it is the order of Date#getDay().
+      const disabledWeekDaysObject = Object.fromEntries(DAY_NAMES.map((name) => [name, disabledDays.includes(name)]))
 
       return Object.assign(disabledWeekDaysObject, this.disabledWeekDays)
     },
     disabledWeekDaysArray() {
-      const days = this.disabledWeekDaysObject
-      // const names = this.i18n['day-names']
-      const names = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
-
-      const fn = function fnDisabledWeekDaysArray(day, ix) {
-        return day[1] ? names[ix] : false
-      }
-
-      return Object.entries(days)
-        .map(fn)
-        .filter((v) => v)
+      return Object.entries(this.disabledWeekDaysObject)
+        .filter(([, disabled]) => disabled)
+        .map(([name]) => name)
     },
     startDateValue() {
       return this.toLocalDate(this.startDate)
