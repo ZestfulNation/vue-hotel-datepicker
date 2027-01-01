@@ -37,7 +37,7 @@
 </template>
 
 <script>
-import dayjs from '../../dayjs'
+import { getLocaleName } from '../../utils/locale'
 import Day from './Day.vue'
 import WeekRow from './WeekRow.vue'
 import Helpers from '../../helpers'
@@ -216,7 +216,7 @@ export default {
         format = this.yearBeforeMonth ? `${year} ${month}` : `${month} ${year}`
       }
 
-      return dayjs(date).format(format).trim()
+      return this.dateFormater(date, format, getLocaleName(this.i18n)).trim()
     },
     enterDay(event, day) {
       this.$emit('enter-day', event, day)

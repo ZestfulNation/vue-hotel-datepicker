@@ -1,7 +1,6 @@
 // Characterization tests written before the v6 refactor. They pin down compatibility guarantees (deprecated aliases
-// that must keep working, public methods) and document known defects with `it.fails`: a test marked `it.fails` states
-// the CORRECT behavior and currently fails. When the defect is fixed the test starts passing, Vitest reports it, and
-// the marker is removed in the same commit as the fix.
+// that must keep working, public methods) and the behavior of defects that were found in v5.1.5. While a defect was
+// open its test was marked `it.fails`; the marker is removed in the same commit as the fix.
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { vi } from 'vitest'
@@ -186,14 +185,14 @@ describe('BookingBullet', () => {
   })
 })
 
-describe('Lifecycle (known defects)', () => {
+describe('Lifecycle', () => {
   afterEach(() => {
     vi.useRealTimers()
     window.innerWidth = 1024
   })
 
-  // Defect: onElementHeightChange schedules a recursive 1s timer on document.body that unmounted() never cancels.
-  it.fails('stops the height polling timer when the component is unmounted', () => {
+  // v5.1.5 defect (fixed): onElementHeightChange scheduled a recursive 1s timer that unmounted() never cancelled.
+  it('stops the height polling timer when the component is unmounted', () => {
     vi.useFakeTimers()
 
     const wrapper = mount(Datepicker, { props: { modelValue: true } })
@@ -203,8 +202,8 @@ describe('Lifecycle (known defects)', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
-  // Defect: the click-outside and Escape listeners are registered only if the screen is desktop-sized at mount time.
-  it.fails('closes the picker on an outside click after the window grows from mobile to desktop size', async () => {
+  // v5.1.5 defect (fixed): click-outside and Escape were registered only if the screen was desktop-sized at mount.
+  it('closes the picker on an outside click after the window grows from mobile to desktop size', async () => {
     window.innerWidth = 400
 
     const wrapper = mount(Datepicker, { attachTo: document.body, props: { modelValue: true } })
@@ -239,9 +238,9 @@ describe('Lifecycle (known defects)', () => {
   })
 })
 
-describe('Localization (known defect)', () => {
-  // Defect: configureI18n registers the same global dayjs locale for every instance, so the last picker mounted wins.
-  it.fails('keeps each picker in its own language when two pickers with different i18n share a page', async () => {
+describe('Localization', () => {
+  // v5.1.5 defect (fixed): every picker registered the same global dayjs locale, so the last one mounted won.
+  it('keeps each picker in its own language when two pickers with different i18n share a page', async () => {
     const english = mount(Datepicker, {
       props: { modelValue: true, startDate: d(2030, 1, 1), alwaysVisible: true, i18n: en },
     })
@@ -290,6 +289,80 @@ describe('Bookings ordering (to be decided)', () => {
     })
 
     expect(wrapper.vm.sortBookings.map((b) => b.checkInDate)).toMatchSnapshot()
+    wrapper.unmount()
+  })
+})
+
+describe('Instance isolation', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('throttles renderNextMonth per picker, not across pickers', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2030, 0, 15, 12, 0, 0))
+
+    const first = mount(Datepicker, { props: { modelValue: true, startDate: d(2030, 1, 1) } })
+    const second = mount(Datepicker, { props: { modelValue: true, startDate: d(2030, 1, 1) } })
+
+    first.vm.renderNextMonth()
+    second.vm.renderNextMonth()
+
+    expect(first.vm.activeMonthIndex).toBe(1)
+    expect(second.vm.activeMonthIndex).toBe(1)
+    first.unmount()
+    second.unmount()
+  })
+
+  it('still throttles a single picker: a second call inside the window is deferred to the trailing edge', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2030, 0, 15, 12, 0, 0))
+
+    const wrapper = mount(Datepicker, { props: { modelValue: true, startDate: d(2030, 1, 1) } })
+
+    wrapper.vm.renderNextMonth()
+    wrapper.vm.renderNextMonth()
+    expect(wrapper.vm.activeMonthIndex).toBe(1)
+
+    vi.advanceTimersByTime(400)
+    expect(wrapper.vm.activeMonthIndex).toBe(2)
+    wrapper.unmount()
+  })
+
+  it('does not swipe months on touch events while the picker has a desktop size', () => {
+    const wrapper = mount(Datepicker, { props: { modelValue: true, startDate: d(2030, 1, 1) } })
+
+    wrapper.vm.isOpen = true
+    wrapper.vm.handleTouchStart({ touches: [{ clientX: 10, clientY: 300 }] })
+    wrapper.vm.handleTouchMove({ touches: [{ clientX: 10, clientY: 100 }] })
+    wrapper.vm.handleTouchEnd()
+
+    expect(wrapper.vm.activeMonthIndex).toBe(0)
+    wrapper.unmount()
+  })
+
+  it('reports the height polling callback only when the height changes', () => {
+    vi.useFakeTimers()
+
+    const wrapper = mount(Datepicker, { props: { modelValue: true } })
+    let height = 100
+    const spy = vi.fn()
+    const el = {
+      get clientHeight() {
+        return height
+      },
+    }
+    const stop = wrapper.vm.onElementHeightChange(el, spy)
+
+    vi.advanceTimersByTime(1000)
+    expect(spy).not.toHaveBeenCalled()
+    height = 200
+    vi.advanceTimersByTime(1000)
+    expect(spy).toHaveBeenCalledTimes(1)
+    stop()
+    height = 300
+    vi.advanceTimersByTime(3000)
+    expect(spy).toHaveBeenCalledTimes(1)
     wrapper.unmount()
   })
 })

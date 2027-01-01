@@ -114,42 +114,8 @@
             :key="`${datepickerMonthKey}-${monthIndex}-desktop`"
             ref="datepickerMonth"
             :month="month"
-            :dayKey="datepickerDayKey"
-            :weekKey="datepickerWeekKey"
-            :isDesktop="isDesktop"
-            :firstDayOfWeek="firstDayOfWeek"
-            :showYear="showYear"
-            :yearBeforeMonth="yearBeforeMonth"
-            :activeMonthIndex="activeMonthIndex"
-            :bookings="sortBookings"
-            :checkIn="checkIn"
-            :checkIncheckOutHalfDay="checkIncheckOutHalfDay"
-            :checkInPeriod="checkInPeriod"
-            :checkOut="checkOut"
-            :disableCheckoutOnCheckin="disableCheckoutOnCheckin"
-            :duplicateBookingDates="duplicateBookingDates"
-            :hoveringDate="hoveringDate"
-            :hoveringPeriod="hoveringPeriod"
-            :i18n="i18n"
-            :isOpen="isOpen"
-            :minNightCount="minNightCount"
-            :nextDisabledDate="nextDisabledDate"
-            :nextPeriodDisableDates="nextPeriodDisableDates"
-            :options="dayOptions"
-            :priceSymbol="priceSymbol"
-            :screenSize="screenSize"
-            :showCustomTooltip="showCustomTooltip"
-            :showPrice="showPrice"
-            :showWeekNumbers="showWeekNumbers"
-            :priceDecimals="priceDecimals"
-            :sortedDisabledDates="sortedDisabledDates"
-            :sortedPeriodDates="sortedPeriodDates"
-            :tooltipMessage="customTooltipMessage"
-            @clear-selection="clearSelection"
-            @booking-clicked="handleBookingClicked"
-            @day-clicked="handleDayClick"
-            @enter-day="enterDay"
-            @enter-month="enterMonth"
+            v-bind="monthProps"
+            v-on="monthListeners"
           />
         </div>
         <div
@@ -167,41 +133,10 @@
               :key="`${datepickerMonthKey}-${monthIndex}-desktop`"
               ref="datepickerMonth"
               :month="month"
-              :dayKey="datepickerDayKey"
-              :weekKey="datepickerWeekKey"
-              :isDesktop="isDesktop"
-              :firstDayOfWeek="firstDayOfWeek"
-              :showYear="showYear"
-              :yearBeforeMonth="yearBeforeMonth"
-              :activeMonthIndex="activeMonthIndex"
-              :bookings="sortBookings"
-              :checkIn="checkIn"
-              :checkIncheckOutHalfDay="checkIncheckOutHalfDay"
-              :checkInPeriod="checkInPeriod"
-              :checkOut="checkOut"
-              :disableCheckoutOnCheckin="disableCheckoutOnCheckin"
-              :duplicateBookingDates="duplicateBookingDates"
-              :hoveringDate="hoveringDate"
-              :hoveringPeriod="hoveringPeriod"
-              :i18n="i18n"
-              :isOpen="isOpen"
-              :minNightCount="minNightCount"
-              :nextDisabledDate="nextDisabledDate"
-              :nextPeriodDisableDates="nextPeriodDisableDates"
-              :options="dayOptions"
-              :priceSymbol="priceSymbol"
-              :priceDecimals="priceDecimals"
-              :screenSize="screenSize"
+              v-bind="monthProps"
               :showCustomTooltip="false"
-              :showPrice="showPrice"
-              :sortedDisabledDates="sortedDisabledDates"
-              :sortedPeriodDates="sortedPeriodDates"
-              :tooltipMessage="customTooltipMessage"
-              @clear-selection="clearSelection"
-              @booking-clicked="handleBookingClicked"
-              @day-clicked="handleDayClick"
-              @enter-day="enterDay"
-              @enter-month="enterMonth"
+              :showWeekNumbers="false"
+              v-on="monthListeners"
             />
           </div>
         </div>
@@ -212,13 +147,14 @@
 </template>
 
 <script>
-import throttle from 'lodash.throttle'
 import dayjs from '../dayjs'
 import Month from './components/Month.vue'
 import DateInput from './components/DateInput.vue'
 import Helpers from '../helpers'
 import i18nDefaults from '../assets/i18n/en'
-import en from '../assets/i18n/en'
+import { getLocaleName } from '../utils/locale'
+import { findPeriodForDay } from '../utils/periods'
+import throttle from '../utils/throttle'
 
 export default {
   name: 'HotelDatePicker',
@@ -539,15 +475,6 @@ export default {
 
       return periodDates
     },
-    sliceMonthMobile() {
-      const nbMonthRenderDom = 4
-
-      if (this.activeMonthIndex >= nbMonthRenderDom) {
-        return this.months.slice(this.activeMonthIndex - 3, this.activeMonthIndex + 1)
-      }
-
-      return this.months.slice(0, nbMonthRenderDom)
-    },
     isPreventedMaxMonth() {
       const lastIndexMonthAvailable = this.getMonthDiff(this.startDateValue, this.lastDateAvailable)
 
@@ -608,6 +535,54 @@ export default {
         startDate: this.startDateValue,
         endDate: this.endDateValue,
         disabledWeekDaysObject: this.disabledWeekDaysObject,
+      }
+    },
+    localeName() {
+      return getLocaleName(this.i18n)
+    },
+    // Props shared by the desktop and the mobile month lists.
+    monthProps() {
+      return {
+        dayKey: this.datepickerDayKey,
+        weekKey: this.datepickerWeekKey,
+        isDesktop: this.isDesktop,
+        firstDayOfWeek: this.firstDayOfWeek,
+        showYear: this.showYear,
+        yearBeforeMonth: this.yearBeforeMonth,
+        activeMonthIndex: this.activeMonthIndex,
+        bookings: this.sortBookings,
+        checkIn: this.checkIn,
+        checkIncheckOutHalfDay: this.checkIncheckOutHalfDay,
+        checkInPeriod: this.checkInPeriod,
+        checkOut: this.checkOut,
+        disableCheckoutOnCheckin: this.disableCheckoutOnCheckin,
+        duplicateBookingDates: this.duplicateBookingDates,
+        hoveringDate: this.hoveringDate,
+        hoveringPeriod: this.hoveringPeriod,
+        i18n: this.i18n,
+        isOpen: this.isOpen,
+        minNightCount: this.minNightCount,
+        nextDisabledDate: this.nextDisabledDate,
+        nextPeriodDisableDates: this.nextPeriodDisableDates,
+        options: this.dayOptions,
+        priceDecimals: this.priceDecimals,
+        priceSymbol: this.priceSymbol,
+        screenSize: this.screenSize,
+        showCustomTooltip: this.showCustomTooltip,
+        showPrice: this.showPrice,
+        showWeekNumbers: this.showWeekNumbers,
+        sortedDisabledDates: this.sortedDisabledDates,
+        sortedPeriodDates: this.sortedPeriodDates,
+        tooltipMessage: this.customTooltipMessage,
+      }
+    },
+    monthListeners() {
+      return {
+        'clear-selection': this.clearSelection,
+        'booking-clicked': this.handleBookingClicked,
+        'day-clicked': this.handleDayClick,
+        'enter-day': this.enterDay,
+        'enter-month': this.enterMonth,
       }
     },
     numberOfMonths() {
@@ -674,9 +649,6 @@ export default {
     yearBeforeMonth() {
       this.reRender()
     },
-    i18n() {
-      this.configureI18n()
-    },
     disabledDates() {
       this.nextDisabledDate = null
       this.createHalfDayDates()
@@ -684,7 +656,8 @@ export default {
     },
   },
   created() {
-    this.configureI18n()
+    // One throttle per picker: pickers on the same page must not throttle each other.
+    this.throttledRenderNextMonth = throttle(() => this.showNextMonth(), 350)
     this.generateInitialMonths()
   },
   mounted() {
@@ -692,47 +665,34 @@ export default {
 
     window.addEventListener('resize', this.handleWindowResize)
 
-    if (!this.isDesktop) {
-      document.addEventListener('touchstart', this.handleTouchStart, false)
-      document.addEventListener('touchmove', this.handleTouchMove, false)
-      document.addEventListener('touchend', this.handleTouchEnd, false)
-    } else {
-      document.addEventListener('click', this.handleClickOutside, false)
-      document.addEventListener('keyup', this.escFunction, false)
-    }
+    // Every listener is registered once and checks the screen size when it fires, so the picker keeps working when the
+    // window changes between mobile and desktop sizes after mounting.
+    document.addEventListener('touchstart', this.handleTouchStart, false)
+    document.addEventListener('touchmove', this.handleTouchMove, false)
+    document.addEventListener('touchend', this.handleTouchEnd, false)
+    document.addEventListener('click', this.handleClickOutside, false)
+    document.addEventListener('keyup', this.escFunction, false)
 
-    this.onElementHeightChange(document.body, () => {
+    this.stopHeightWatcher = this.onElementHeightChange(document.body, () => {
       this.emitHeighChangeEvent()
     })
     this.createHalfDayDates()
   },
   unmounted() {
     window.removeEventListener('resize', this.handleWindowResize)
-
-    if (!this.isDesktop) {
-      document.removeEventListener('touchstart', this.handleTouchStart)
-      document.removeEventListener('touchmove', this.handleTouchMove)
-      document.removeEventListener('touchend', this.handleTouchEnd)
-    } else {
-      document.removeEventListener('keyup', this.escFunction, false)
-      document.removeEventListener('click', this.handleClickOutside)
-    }
+    document.removeEventListener('touchstart', this.handleTouchStart, false)
+    document.removeEventListener('touchmove', this.handleTouchMove, false)
+    document.removeEventListener('touchend', this.handleTouchEnd, false)
+    document.removeEventListener('click', this.handleClickOutside, false)
+    document.removeEventListener('keyup', this.escFunction, false)
+    this.stopHeightWatcher()
+    this.throttledRenderNextMonth.cancel()
   },
   methods: {
     ...Helpers,
-    transformDisabledWeekDays() {},
+    // The dayjs locale is registered per `i18n` object (see utils/locale.js); kept as a method for compatibility.
     configureI18n() {
-      const ordinals = this.i18n.ordinal || en.ordinal
-
-      dayjs.locale('vhd-i18n', {
-        name: 'vhd-i18n',
-        weekdays: this.i18n['day-names'],
-        weekdaysShort: this.shortenString(this.i18n['day-names'], 3),
-        months: this.i18n['month-names'],
-        monthsShort: this.shortenString(this.i18n['month-names'], 3),
-        // D is the day of the month, ordinal returns something like...  3rd or 11th
-        ordinal: (D) => `D[${D < 10 ? ordinals[(D % 10) - 1] : ordinals[ordinals.length - 1]}]`,
-      })
+      return this.localeName
     },
     generateInitialMonths() {
       this.months = []
@@ -776,32 +736,18 @@ export default {
       this.$emit('bookingClicked', event, date, currentBooking)
     },
     escFunction(e) {
-      const escTouch = 27
-
-      if (e.keyCode === escTouch && this.isOpen && this.checkIn) {
+      if (this.isDesktop && (e.key === 'Escape' || e.keyCode === 27) && this.isOpen && this.checkIn) {
         this.clearSelection()
       }
     },
     formatDate(date) {
-      return this.dateFormater(date, this.format)
+      return this.dateFormater(date, this.format, this.localeName)
     },
     cleanString(string) {
       return string.replace(/\<br\/>/g, '')
     },
     dateIsInCheckInCheckOut(date) {
-      const compareDate = this.dateFormater(date)
-      let currentPeriod = null
-
-      this.sortedPeriodDates.forEach((d) => {
-        if (
-          d.endAt !== compareDate &&
-          (d.startAt === compareDate || this.validateDateBetweenTwoDates(d.startAt, d.endAt, compareDate))
-        ) {
-          currentPeriod = d
-        }
-      })
-
-      return currentPeriod
+      return findPeriodForDay(this.sortedPeriodDates, date)
     },
     dayIsDisabled(date) {
       if (
@@ -857,13 +803,6 @@ export default {
 
         if (Object.keys(currentPeriod).length > 0) {
           this.hoveringPeriod = currentPeriod
-        } else if (this.minNightCount > 0 && this.checkIn) {
-          this.hoveringPeriod = {
-            periodType: 'nightly',
-            minimumDuration: this.minNightCount,
-            startAt: this.checkIn,
-            endAt: this.addDays(this.checkIn, this.minNightCount),
-          }
         } else {
           this.hoveringPeriod = {
             periodType: 'nightly',
@@ -1141,7 +1080,7 @@ export default {
       return newT
     },
     handleClickOutside(event) {
-      if (!this.closeDatepickerOnClickOutside) return
+      if (!this.isDesktop || !this.closeDatepickerOnClickOutside) return
 
       const ignoreClickOnMeElement = this.$refs[`DatePicker-${this.hash}`]
 
@@ -1164,26 +1103,25 @@ export default {
 
       return this.screenSize
     },
+    // Polls the element height and calls `callback` when it changes. Returns a function that stops the polling.
     onElementHeightChange(el, callback) {
       let lastHeight = el.clientHeight
-      let newHeight = lastHeight
-      const newEl = el
+      let timer = null
 
-      ;(function run() {
-        newHeight = el.clientHeight
+      const run = () => {
+        const newHeight = el.clientHeight
 
         if (lastHeight !== newHeight) {
           callback()
         }
 
         lastHeight = newHeight
+        timer = setTimeout(run, 1000)
+      }
 
-        if (newEl.onElementHeightChangeTimer) {
-          clearTimeout(el.onElementHeightChangeTimer)
-        }
+      run()
 
-        newEl.onElementHeightChangeTimer = setTimeout(run, 1000)
-      })()
+      return () => clearTimeout(timer)
     },
     emitHeighChangeEvent() {
       this.$emit('height-changed')
@@ -1231,17 +1169,7 @@ export default {
     setMinimumDuration(date) {
       if (this.sortedPeriodDates) {
         let nextPeriod = null
-        let currentPeriod = null
-        const compareDate = this.dateFormater(date)
-
-        this.sortedPeriodDates.forEach((d) => {
-          if (
-            d.endAt !== compareDate &&
-            (d.startAt === compareDate || this.validateDateBetweenTwoDates(d.startAt, d.endAt, date))
-          ) {
-            currentPeriod = d
-          }
-        })
+        const currentPeriod = findPeriodForDay(this.sortedPeriodDates, date)
 
         if (currentPeriod) {
           this.sortedPeriodDates.forEach((period) => {
@@ -1284,7 +1212,10 @@ export default {
         this.$emit('previous-month-rendered', previousMonth)
       }
     },
-    renderNextMonth: throttle(function throttleRenderNextMonth() {
+    renderNextMonth(...args) {
+      return this.throttledRenderNextMonth(...args)
+    },
+    showNextMonth() {
       if (
         (!this.showSingleMonth && this.activeMonthIndex < this.months.length - 2) ||
         (this.showSingleMonth && this.activeMonthIndex < this.months.length - 1)
@@ -1315,7 +1246,7 @@ export default {
       this.createMonth(nextMonth)
       this.activeMonthIndex++
       this.$emit('next-month-rendered', nextMonth)
-    }, 350),
+    },
     setCheckIn(date) {
       this.checkIn = date
     },

@@ -153,12 +153,15 @@ export const getDaysArray = (start, end) => {
   return arr
 }
 
-export const dateFormater = (date, format) => {
+// `locale` is the name of a dayjs locale (see utils/locale.js); without it month and weekday names come out in English.
+export const dateFormater = (date, format, locale) => {
   if (!date) {
     return ''
   }
 
-  return dayjs(date).format(format || 'YYYY-MM-DD')
+  const value = locale ? dayjs(date).locale(locale) : dayjs(date)
+
+  return value.format(format || 'YYYY-MM-DD')
 }
 
 export const isDateLessOrEquals = (time1, time2) => new Date(time1) < new Date(time2)

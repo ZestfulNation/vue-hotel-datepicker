@@ -52,13 +52,13 @@ const helpers = {
   handleTouchStart(evt) {
     this.isTouchMove = false
 
-    if (this.isOpen) {
+    if (!this.isDesktop && this.isOpen) {
       this.xDown = evt.touches[0].clientX
       this.yDown = evt.touches[0].clientY
     }
   },
   handleTouchMove(evt) {
-    if (!this.xDown || !this.yDown) {
+    if (this.isDesktop || !this.xDown || !this.yDown) {
       this.isTouchMove = false
 
       return
@@ -69,7 +69,7 @@ const helpers = {
     this.yUp = evt.touches[0].clientY
   },
   handleTouchEnd() {
-    if (!this.isTouchMove) {
+    if (this.isDesktop || !this.isTouchMove) {
       return
     }
 
