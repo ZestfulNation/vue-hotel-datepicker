@@ -55,23 +55,21 @@ const helpers = {
 
     return closest
   },
-  nextDateByDayOfWeek(weekDay, referenceDate, i18n) {
+  // Weekday names are always English keys ("saturday"), never localized labels,
+  // so the i18n argument is kept only for backwards compatibility and ignored.
+  nextDateByDayOfWeek(weekDay, referenceDate) {
     const newReferenceDate = this.toLocalDate(referenceDate)
-    let newWeekDay = weekDay.toLowerCase()
-    const daysDefault = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
-    const days = i18n ? i18n['day-names'] : daysDefault
-    const referenceDateDay = newReferenceDate.getDay()
+    const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
+    const index = days.indexOf(String(weekDay).toLowerCase())
 
-    for (let i = 7; ; i--) {
-      if (newWeekDay === days[i]) {
-        newWeekDay = i <= referenceDateDay ? i + 7 : i
-        break
-      }
+    if (index === -1) {
+      return NaN
     }
 
-    const daysUntilNext = newWeekDay - referenceDateDay
+    const referenceDateDay = newReferenceDate.getDay()
+    const targetDay = index <= referenceDateDay ? index + 7 : index
 
-    return newReferenceDate.setDate(newReferenceDate.getDate() + daysUntilNext)
+    return newReferenceDate.setDate(newReferenceDate.getDate() + targetDay - referenceDateDay)
   },
   nextDateByDayOfWeekArray(daysArray, referenceDate, i18n) {
     const tempArray = []

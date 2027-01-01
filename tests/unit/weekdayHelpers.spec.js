@@ -1,0 +1,41 @@
+import { expect } from 'chai'
+import { mount } from '@vue/test-utils'
+import Helpers from '@/helpers'
+import Datepicker from '@/DatePicker/HotelDatePicker.vue'
+import en from '@/assets/i18n/en'
+import es from '@/assets/i18n/es'
+
+const d = (y, m, day) => new Date(y, m - 1, day)
+
+describe('weekday helpers', () => {
+  // 2030-01-08 is a Tuesday.
+  const reference = d(2030, 1, 8)
+
+  it('finds the next occurrence of an English weekday name, strictly after the reference date', () => {
+    expect(new Date(Helpers.nextDateByDayOfWeek('saturday', reference))).to.eql(d(2030, 1, 12))
+    expect(new Date(Helpers.nextDateByDayOfWeek('Tuesday', reference))).to.eql(d(2030, 1, 15))
+  })
+
+  it('ignores the i18n argument: names are English keys, never localized labels', () => {
+    // v5.1.5 looked the name up in i18n["day-names"] ("Sun", "Mon"...) and looped forever when nothing matched.
+    expect(new Date(Helpers.nextDateByDayOfWeek('saturday', reference, en))).to.eql(d(2030, 1, 12))
+    expect(new Date(Helpers.nextDateByDayOfWeek('saturday', reference, es))).to.eql(d(2030, 1, 12))
+  })
+
+  it('returns an invalid date for an unknown name instead of looping forever', () => {
+    expect(Number.isNaN(Helpers.nextDateByDayOfWeek('funday', reference))).to.equal(true)
+  })
+})
+
+describe('clicking a day with disabled weekdays and no disabled dates', () => {
+  it('sets the next disabled date instead of hanging (regression: v5.1.5 looped forever)', () => {
+    const wrapper = mount(Datepicker, {
+      props: { modelValue: true, startDate: d(2030, 1, 1), disabledWeekDays: { saturday: true } },
+    })
+
+    wrapper.vm.handleDayClick({}, d(2030, 1, 8), '2030-01-08', false)
+
+    expect(wrapper.vm.nextDisabledDate).to.eql(d(2030, 1, 12))
+    wrapper.unmount()
+  })
+})
