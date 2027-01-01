@@ -25,33 +25,9 @@
       @mouseenter="enterDay($event, day)"
     >
       <Day
-        :bookings="bookings"
-        :activeMonthIndex="activeMonthIndex"
+        v-bind="dayProps"
         :belongsToThisMonth="day.belongsToThisMonth"
-        :checkIn="checkIn"
-        :checkIncheckOutHalfDay="checkIncheckOutHalfDay"
-        :checkInPeriod="checkInPeriod"
-        :checkOut="checkOut"
         :date="day.date"
-        :disableCheckoutOnCheckin="disableCheckoutOnCheckin"
-        :duplicateBookingDates="duplicateBookingDates"
-        :hoveringDate="hoveringDate"
-        :hoveringPeriod="hoveringPeriod"
-        :hoveringTooltip="hoveringTooltip"
-        :i18n="i18n"
-        :isOpen="isOpen"
-        :minNightCount="minNightCount"
-        :nextDisabledDate="nextDisabledDate"
-        :nextPeriodDisableDates="nextPeriodDisableDates"
-        :options="options"
-        :priceSymbol="priceSymbol"
-        :priceDecimals="priceDecimals"
-        :screenSize="screenSize"
-        :showCustomTooltip="showCustomTooltip"
-        :showPrice="showPrice"
-        :sortedDisabledDates="sortedDisabledDates"
-        :sortedPeriodDates="sortedPeriodDates"
-        :tooltipMessage="tooltipMessage"
         @clear-selection="clearSelection"
         @booking-clicked="handleBookingClicked"
         @day-clicked="handleDayClick"
@@ -187,10 +163,6 @@ export default {
       type: Boolean,
       default: false,
     },
-    disabledDates: {
-      type: Array,
-      default: () => [],
-    },
     sortedDisabledDates: {
       type: Array,
       default: () => [],
@@ -204,7 +176,23 @@ export default {
       type: String,
     },
   },
+  emits: ['booking-clicked', 'clear-selection', 'day-clicked', 'enter-day', 'enter-month'],
   computed: {
+    // Everything except the props that only Month itself uses is handed to each Day unchanged.
+    dayProps() {
+      const monthOnly = [
+        'month',
+        'dayKey',
+        'weekKey',
+        'isDesktop',
+        'showYear',
+        'yearBeforeMonth',
+        'firstDayOfWeek',
+        'showWeekNumbers',
+      ]
+
+      return Object.fromEntries(Object.entries(this.$props).filter(([name]) => !monthOnly.includes(name)))
+    },
     monthName() {
       return this.getMonth(this.month.days[15].date)
     },
@@ -248,5 +236,3 @@ export default {
   },
 }
 </script>
-
-<style></style>

@@ -1,8 +1,8 @@
 <template>
   <div
     class="vhd__datepicker__input"
-    @click="toggleDatepicker"
-    @keyup.enter.stop.prevent="toggleDatepicker"
+    @click="$emit('toggle')"
+    @keyup.enter.stop.prevent="$emit('toggle')"
     data-qa="vhd__datepickerInput"
     :class="inputClass"
     :tabindex="tabIndex"
@@ -31,15 +31,12 @@ export default {
       type: Boolean,
       default: false,
     },
-    toggleDatepicker: {
-      type: Function,
-      required: true,
-    },
     i18n: {
       type: Object,
       required: true,
     },
   },
+  emits: ['toggle'],
   computed: {
     inputClass() {
       return {

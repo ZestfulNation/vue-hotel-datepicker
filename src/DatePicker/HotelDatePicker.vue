@@ -19,7 +19,7 @@
         :input-date="formatDate(checkIn)"
         input-date-type="check-in"
         :is-open="isOpen"
-        :toggle-datepicker="toggleDatepicker"
+        @toggle="toggleDatepicker"
         :single-day-selection="singleDaySelection"
       />
 
@@ -29,7 +29,7 @@
         :input-date="formatDate(checkOut)"
         input-date-type="check-out"
         :is-open="isOpen"
-        :toggle-datepicker="toggleDatepicker"
+        @toggle="toggleDatepicker"
         :single-day-selection="singleDaySelection"
       />
     </div>
@@ -141,7 +141,6 @@
             :showCustomTooltip="showCustomTooltip"
             :showPrice="showPrice"
             :showWeekNumbers="showWeekNumbers"
-            :disabledDates="disabledDates"
             :periodDates="periodDates"
             :priceDecimals="priceDecimals"
             :sortedDisabledDates="sortedDisabledDates"
@@ -278,12 +277,13 @@ export default {
       default: Infinity,
     },
     endingDateValue: {
-      type: [Date, null],
+      type: Date,
       default: null,
     },
     firstDayOfWeek: {
       type: Number,
       default: 0,
+      validator: (value) => Number.isInteger(value) && value >= 0 && value <= 6,
     },
     format: {
       type: String,
@@ -310,12 +310,14 @@ export default {
       default: Infinity,
     },
     maxNights: {
-      type: [Number, null],
+      type: Number,
       default: null,
+      validator: (value) => value === null || value >= 0,
     },
     minNights: {
       type: Number,
       default: 1,
+      validator: (value) => value >= 0,
     },
     periodDates: {
       type: Array,
@@ -324,8 +326,9 @@ export default {
       },
     },
     priceDecimals: {
-      type: [Number, null],
+      type: Number,
       default: 0,
+      validator: (value) => value === null || value >= 0,
     },
     positionRight: {
       type: Boolean,
@@ -362,11 +365,11 @@ export default {
       },
     },
     startingDateValue: {
-      type: [Date, null],
+      type: Date,
       default: null,
     },
     tooltipMessage: {
-      type: [String, null],
+      type: String,
       default: null,
     },
     modelValue: {
@@ -378,6 +381,29 @@ export default {
       default: false,
     },
   },
+  emits: [
+    'update:modelValue',
+    'booking-clicked',
+    'bookingClicked',
+    'check-in-changed',
+    'check-in-selected',
+    'check-out-changed',
+    'clear-selection',
+    'day-clicked',
+    'dayClicked',
+    'ending-date-changed',
+    'enter-day',
+    'enter-month',
+    'first-day-of-week-changed',
+    'handle-checkin-checkout-half-day',
+    'handleCheckinCheckoutHalfDay',
+    'height-changed',
+    'next-month-rendered',
+    'period-selected',
+    'periodSelected',
+    'previous-month-rendered',
+    'starting-date-changed',
+  ],
   data() {
     return {
       activeMonthIndex: 0,
