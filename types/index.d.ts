@@ -12,6 +12,11 @@ export interface HotelDatePickerI18n {
   'check-in': string
   'check-out': string
   'month-names': string[]
+  /** Accessible names. Optional: English is used when missing. */
+  'previous-month'?: string
+  'next-month'?: string
+  'clear-selection'?: string
+  close?: string
   tooltip: {
     halfDayCheckIn: string
     halfDayCheckOut: string

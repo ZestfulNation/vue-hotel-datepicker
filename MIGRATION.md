@@ -61,5 +61,6 @@ These names are no longer described as deprecated. They are aliases and nothing 
 
 ## New
 
+- Accessibility attributes and keyboard support (see the changelog). The markup only gains attributes (`role`, `aria-*`, `tabindex` on the mobile close button). If you snapshot the rendered HTML in your own tests, update those snapshots. Four optional `i18n` keys name the buttons: `previous-month`, `next-month`, `clear-selection` and `close`. Add them to your custom `i18n` objects to translate them; without them the English text is used.
 - TypeScript declarations ship with the package (`HotelDatePickerProps`, `HotelDatePickerI18n`, `HotelDatePickerBooking`, `HotelDatePickerPeriod`, `HotelDatePickerInstance`).
 - Prop validators and `emits` declarations. An invalid value (for example `firstDayOfWeek="7"`) now logs a warning in development builds. It never throws.

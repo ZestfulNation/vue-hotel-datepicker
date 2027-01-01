@@ -1,8 +1,10 @@
 <template>
   <div
     class="vhd__datepicker__input"
+    role="button"
+    :aria-expanded="isOpen ? 'true' : 'false'"
     @click="$emit('toggle')"
-    @keyup.enter.stop.prevent="$emit('toggle')"
+    @keyup.enter.space.stop.prevent="$emit('toggle')"
     data-qa="vhd__datepickerInput"
     :class="inputClass"
     :tabindex="tabIndex"

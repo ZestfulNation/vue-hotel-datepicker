@@ -23,6 +23,10 @@ export default {
     'Novembro',
     'Dezembro',
   ],
+  'previous-month': 'Mês anterior',
+  'next-month': 'Mês seguinte',
+  'clear-selection': 'Limpar seleção',
+  close: 'Fechar',
   tooltip: {
     halfDayCheckIn: 'Chegada possíveis',
     halfDayCheckOut: 'Partida possíveis',

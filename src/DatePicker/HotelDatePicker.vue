@@ -10,7 +10,15 @@
     :ref="`DatePicker-${hash}`"
     v-if="modelValue"
   >
-    <div class="vhd__datepicker__close-button vhd__hide-on-desktop" v-if="isOpen" @click="closeMobileDatepicker">
+    <div
+      class="vhd__datepicker__close-button vhd__hide-on-desktop"
+      v-if="isOpen"
+      role="button"
+      tabindex="0"
+      :aria-label="label('close')"
+      @click="closeMobileDatepicker"
+      @keyup.enter.space.prevent="closeMobileDatepicker"
+    >
       <i>+</i>
     </div>
     <div class="vhd__datepicker__dummy-wrapper" :class="{ 'vhd__datepicker__dummy-wrapper--is-active': isOpen }">
@@ -33,7 +41,15 @@
         :single-day-selection="singleDaySelection"
       />
     </div>
-    <div class="vhd__datepicker__clear-button" tabindex="0" @click="clearSelection" v-show="showClearSelectionButton">
+    <div
+      class="vhd__datepicker__clear-button"
+      tabindex="0"
+      role="button"
+      :aria-label="label('clear-selection')"
+      @click="clearSelection"
+      @keyup.enter.space.prevent="clearSelection"
+      v-show="showClearSelectionButton"
+    >
       <!--!Font Awesome Free v7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.-->
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512">
         <path
@@ -92,7 +108,7 @@
             @keyup.enter.stop.prevent="renderPreviousMonth"
             :tabindex="isOpen ? 0 : -1"
             :disabled="activeMonthIndex === 0"
-            aria-label="Previous Month"
+            :aria-label="label('previous-month')"
           />
           <button
             type="button"
@@ -101,7 +117,7 @@
             @keyup.enter.stop.prevent="renderNextMonth"
             :disabled="isPreventedMaxMonth"
             :tabindex="isOpen ? 0 : -1"
-            aria-label="Next Month"
+            :aria-label="label('next-month')"
           />
         </div>
         <div
@@ -152,6 +168,7 @@ import Month from './components/Month.vue'
 import DateInput from './components/DateInput.vue'
 import Helpers from '../helpers'
 import i18nDefaults from '../assets/i18n/en'
+import en from '../assets/i18n/en'
 import { DAY_NAMES } from '../utils/date'
 import { getLocaleName } from '../utils/locale'
 import { findPeriodForDay } from '../utils/periods'
@@ -659,6 +676,10 @@ export default {
   },
   methods: {
     ...Helpers,
+    // Accessible names come from `i18n` and fall back to English when a custom `i18n` does not define them.
+    label(key) {
+      return this.i18n[key] || en[key]
+    },
     // The dayjs locale is registered per `i18n` object (see utils/locale.js); kept as a method for compatibility.
     configureI18n() {
       return this.localeName
