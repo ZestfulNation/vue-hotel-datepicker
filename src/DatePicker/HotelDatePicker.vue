@@ -141,7 +141,6 @@
             :showCustomTooltip="showCustomTooltip"
             :showPrice="showPrice"
             :showWeekNumbers="showWeekNumbers"
-            :periodDates="periodDates"
             :priceDecimals="priceDecimals"
             :sortedDisabledDates="sortedDisabledDates"
             :sortedPeriodDates="sortedPeriodDates"
