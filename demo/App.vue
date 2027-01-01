@@ -319,14 +319,14 @@
 </template>
 
 <script>
-import './assets/scss/index.scss'
-import HotelDatePicker from './DatePicker/HotelDatePicker.vue'
-import pt from './assets/i18n/pt'
-import fr from './assets/i18n/fr'
-import en from './assets/i18n/en'
-import es from './assets/i18n/es'
-import es_419 from './assets/i18n/es-419'
-import it from './assets/i18n/it'
+import '../src/assets/scss/index.scss'
+import HotelDatePicker from '../src/DatePicker/HotelDatePicker.vue'
+import pt from '../src/assets/i18n/pt'
+import fr from '../src/assets/i18n/fr'
+import en from '../src/assets/i18n/en'
+import es from '../src/assets/i18n/es'
+import es_419 from '../src/assets/i18n/es-419'
+import it from '../src/assets/i18n/it'
 import {
   install as docInstall,
   usage as docUsage,

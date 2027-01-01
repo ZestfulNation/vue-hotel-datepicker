@@ -1,6 +1,6 @@
 // Builds the demo and pre-renders it to static HTML.
 //   1. client bundle -> demo-dist/
-//   2. server bundle of src/entry-server.js -> node_modules/.demo-ssr/
+//   2. server bundle of demo/entry-server.js -> node_modules/.demo-ssr/
 //   3. render each view into the built index.html (/ and /docs/)
 import { build } from 'vite'
 import { mkdir, readFile, writeFile, rm } from 'node:fs/promises'
@@ -16,7 +16,7 @@ await build({ configFile, logLevel: 'warn' })
 await build({
   configFile,
   logLevel: 'warn',
-  build: { ssr: path.resolve(root, 'src/entry-server.js'), outDir: ssrDir, emptyOutDir: true },
+  build: { ssr: path.resolve(root, 'demo/entry-server.js'), outDir: ssrDir, emptyOutDir: true },
 })
 
 const { render } = await import(pathToFileURL(path.join(ssrDir, 'entry-server.js')).href)

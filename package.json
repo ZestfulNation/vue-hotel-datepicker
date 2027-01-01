@@ -6,9 +6,18 @@
   "type": "module",
   "main": "dist/vueHotelDatepicker.cjs",
   "module": "dist/vueHotelDatepicker.es.js",
+  "types": "./types/index.d.ts",
+  "style": "./dist/vueHotelDatepicker.css",
   "exports": {
-    "require": "./dist/vueHotelDatepicker.cjs",
-    "import": "./dist/vueHotelDatepicker.es.js"
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./dist/vueHotelDatepicker.es.js",
+      "require": "./dist/vueHotelDatepicker.cjs"
+    },
+    "./dist/vueHotelDatepicker.css": "./dist/vueHotelDatepicker.css",
+    "./style.css": "./dist/vueHotelDatepicker.css",
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
   },
   "repository": {
     "url": "git+ssh://git@github.com/ZestfulNation/vue-hotel-datepicker.git",
@@ -37,12 +46,13 @@
     "build:demo": "node scripts/build-demo.mjs",
     "test:unit": "vitest run",
     "test:unit:watch": "vitest",
-    "lint": "eslint \"src/**/*.{js,vue}\" \"tests/**/*.js\"",
+    "lint": "eslint \"src/**/*.{js,vue}\" \"demo/**/*.{js,vue}\" \"tests/**/*.js\"",
     "prepublishOnly": "vite build"
   },
   "files": [
     "dist/*",
     "src/*",
+    "types/*",
     "*.json"
   ],
   "pnpm": {
@@ -52,10 +62,10 @@
     }
   },
   "dependencies": {
-    "dayjs": "^1.11.23",
-    "lodash.throttle": "^4.1.1",
-    "postcss": "^8.5.26",
-    "vue": "^3.5.42"
+    "dayjs": "^1.11.23"
+  },
+  "peerDependencies": {
+    "vue": "^3.2.0"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.8",
@@ -71,6 +81,7 @@
     "prettier": "^3.9.6",
     "sass": "^1.103.1",
     "vite": "^8.2.2",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "vue": "^3.5.42"
   }
 }
