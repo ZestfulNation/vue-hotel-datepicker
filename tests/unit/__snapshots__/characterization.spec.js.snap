@@ -1,0 +1,8 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Bookings ordering (to be decided) > pins the current order for nested bookings 1`] = `
+[
+  "2030-01-05",
+  "2030-01-10",
+]
+`;

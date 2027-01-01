@@ -23,6 +23,10 @@ export default {
     'Novembre',
     'Décembre',
   ],
+  'previous-month': 'Mois précédent',
+  'next-month': 'Mois suivant',
+  'clear-selection': 'Effacer la sélection',
+  close: 'Fermer',
   tooltip: {
     halfDayCheckIn: 'Réservation possible',
     halfDayCheckOut: 'Réservation possible',

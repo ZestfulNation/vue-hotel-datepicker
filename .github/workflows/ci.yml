@@ -6,6 +6,17 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        tz:
+          - UTC
+          - America/New_York
+          - Europe/Madrid
+          - Australia/Sydney
+          - Atlantic/Azores
+    env:
+      TZ: ${{ matrix.tz }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -23,6 +34,9 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
 
       - name: Test
         run: pnpm test:unit

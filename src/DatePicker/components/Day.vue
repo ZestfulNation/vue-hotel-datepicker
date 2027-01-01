@@ -7,7 +7,13 @@
     />
     <div
       class="vhd__datepicker__month-day"
+      role="button"
+      :aria-label="ariaLabel"
+      :aria-disabled="ariaDisabled"
+      :aria-pressed="ariaPressed"
+      :aria-hidden="belongsToThisMonth ? null : 'true'"
       @click.prevent.stop="dayClicked($event, date)"
+      @keydown.enter.space.prevent.stop="dayClicked($event, date)"
       :class="[
         dayClass,
         disabledClass,
@@ -36,6 +42,8 @@
 <script>
 import dayjs from '../../dayjs'
 import Helpers from '../../helpers'
+import { getLocaleName } from '../../utils/locale'
+import { findPeriodForDay } from '../../utils/periods'
 import BookingBullet from './BookingBullet.vue'
 import Price from './Price.vue'
 
@@ -148,6 +156,7 @@ export default {
       type: String,
     },
   },
+  emits: ['booking-clicked', 'clear-selection', 'day-clicked'],
   data() {
     return {
       currentDate: new Date(),
@@ -387,16 +396,7 @@ export default {
       return 'vhd__datepicker__month-day--valid'
     },
     checkinCheckoutClass() {
-      let currentPeriod = null
-
-      this.sortedPeriodDates.forEach((d) => {
-        if (
-          d.endAt !== this.formatDate &&
-          (d.startAt === this.formatDate || this.validateDateBetweenTwoDates(d.startAt, d.endAt, this.formatDate))
-        ) {
-          currentPeriod = d
-        }
-      })
+      const currentPeriod = findPeriodForDay(this.sortedPeriodDates, this.formatDate)
 
       if (
         this.nextPeriodDisableDates
@@ -455,6 +455,27 @@ export default {
     },
     formatDate() {
       return this.dateFormater(this.date)
+    },
+    ariaLabel() {
+      if (!this.belongsToThisMonth) {
+        return null
+      }
+
+      const hasNames = this.i18n && this.i18n['day-names'] && this.i18n['month-names']
+
+      return this.dateFormater(this.date, 'dddd, D MMMM YYYY', hasNames ? getLocaleName(this.i18n) : undefined)
+    },
+    // The same conditions that grey a day out visually.
+    ariaDisabled() {
+      const classes = [this.dayClass, this.disabledClass, this.checkinCheckoutClass, this.bookingClass].join(' ')
+
+      return classes.includes('vhd__datepicker__month-day--disabled') ? 'true' : 'false'
+    },
+    // True for the check-in and the check-out day.
+    ariaPressed() {
+      const isBoundary = (selected) => Boolean(selected) && this.compareDay(this.date, selected) === 0
+
+      return this.belongsToThisMonth && (isBoundary(this.checkIn) || isBoundary(this.checkOut)) ? 'true' : 'false'
     },
     tabIndex() {
       if (!this.isOpen || !this.belongsToThisMonth || this.isDisabled || !this.isClickable()) {

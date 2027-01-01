@@ -1,20 +1,12 @@
 <template>
   <i class="vhd__parent-bullet">
     <i
-      v-if="previousBooking && duplicateBookingDates.includes(formatDate)"
+      v-if="hasSharedDay"
       class="vhd__bullet"
       :style="previousBooking.style"
-      :class="[
-        {
-          vhd__checkInCheckOut: duplicateBookingDates.includes(formatDate),
-        },
-      ]"
+      :class="{ vhd__checkInCheckOut: isDuplicate }"
     />
-    <i
-      v-if="previousBooking && duplicateBookingDates.includes(formatDate)"
-      class="vhd__pipe vhd__checkInCheckOut"
-      :style="previousBooking.style"
-    />
+    <i v-if="hasSharedDay" class="vhd__pipe vhd__checkInCheckOut" :style="previousBooking.style" />
     <i
       v-if="currentBooking && (currentBooking.checkInDate === formatDate || currentBooking.checkOutDate === formatDate)"
       class="vhd__bullet"
@@ -59,6 +51,14 @@ export default {
     previousBooking: {
       type: Object,
       default: () => ({}),
+    },
+  },
+  computed: {
+    isDuplicate() {
+      return this.duplicateBookingDates.includes(this.formatDate)
+    },
+    hasSharedDay() {
+      return Boolean(this.previousBooking) && this.isDuplicate
     },
   },
 }

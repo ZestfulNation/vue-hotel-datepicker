@@ -17,7 +17,7 @@ Run a single test file (Vitest filters by filename substring, not `--testPathPat
 pnpm test:unit -- datepickerDay
 ```
 
-Use **pnpm** (not npm/yarn) — a `pnpm-workspace.yaml` and `pnpm-lock.yaml` are present.
+Use **pnpm** (not npm/yarn). Run the tests in several time zones before finishing a change, for example `TZ=America/New_York pnpm test:unit` (CI runs UTC, America/New_York, Europe/Madrid, Australia/Sydney and Atlantic/Azores).
 
 ## Architecture
 
@@ -37,13 +37,13 @@ HotelDatePicker.vue       ← root, owns all state (checkIn, checkOut, months[],
 
 ### State flow
 
-All state lives in `HotelDatePicker`. Props flow down through `Month` → `Day` unchanged (`Month` and `Day` templates use `v-bind="$props"` to pass everything through). Events bubble back up: `day-clicked` → `Month.handleDayClick` → `HotelDatePicker.handleDayClick`.
+All state lives in `HotelDatePicker`. It builds one `monthProps` object and hands it to `Month`, which passes everything except its own props to each `Day` through `dayProps`. Events bubble back up: `day-clicked` → `Month.handleDayClick` → `HotelDatePicker.handleDayClick`.
 
 The picker uses the Vue 3 `v-model` convention: the prop is `modelValue` (not `value`) and it emits `update:modelValue`. `modelValue` controls whether the picker is rendered at all (`v-if="modelValue"` on the root). Visibility within the rendered picker is the separate `isOpen` computed (with get/set).
 
 ### Shared helpers
 
-`src/helpers.js` exports a plain object of date utility functions (`addDays`, `getNextMonth`, `validateDateBetweenTwoDates`, `getIsoWeek`, etc.). `HotelDatePicker`, `Month`, and `Day` all mixin it via `methods: { ...Helpers }`.
+Date logic lives in `src/utils/date.js` as pure functions. `src/helpers.js` re-exports them in one object (plus `pluralize` and the touch handlers, which need component state) that `HotelDatePicker`, `Month` and `Day` spread into `methods`. `src/utils/locale.js` (one dayjs locale per `i18n` object), `src/utils/periods.js` and `src/utils/throttle.js` hold the rest. Always pass calendar days through `toLocalDate`/`getDayDiff`, never through `new Date('YYYY-MM-DD')`.
 
 ### Styling
 
@@ -51,7 +51,7 @@ All CSS classes use the `vhd__` prefix. Styles live in `src/assets/scss/index.sc
 
 ### i18n
 
-Default English strings are in `public/i18n/en.js` and imported as the default for the `i18n` prop. Additional locale files (es, fr, it, pt) are in the same directory. The `fecha` library is used for date formatting and its global i18n is set in `configureI18n()` whenever the `i18n` prop changes.
+Default English strings are in `src/assets/i18n/en.js` and imported as the default for the `i18n` prop. Additional locale files (es, es-419, fr, it, pt) are in the same directory. `dayjs` formats dates; `getLocaleName(i18n)` registers a locale per `i18n` object and the formatters use it with `dayjs(date).locale(name)`, so never call `dayjs.locale(name, config)` without the third `true` argument (it would change the global locale).
 
 ### Period types
 
@@ -63,4 +63,10 @@ Default English strings are in `public/i18n/en.js` and imported as the default f
 
 ### Tests
 
-Tests use `@vue/test-utils`' `shallowMount` with Chai's `expect` (not Vitest's built-in `expect`), running under `jsdom` (configured in the `test` block of `vite.config.js`). Test files live in `tests/unit/` and import components via the `@` alias (mapped to `src/` in `vite.config.js`).
+Tests use `@vue/test-utils` with Chai's `expect` (the snapshot suites use Vitest's global `expect` because they need `toMatchSnapshot`), running under `jsdom` (configured in the `test` block of `vite.config.js`). Test files live in `tests/unit/` and import components via the `@` alias (mapped to `src/` in `vite.config.js`).
+
+`tests/unit/goldenMaster.spec.js` and `goldenMasterDay.spec.js` snapshot the rendered DOM (and the `Day` class matrix) and were generated from v5.1.5. A refactor must leave them unchanged. If a change is intended, run `vitest run -u` and review the snapshot diff line by line. `characterization.spec.js` covers the public aliases and the lifecycle fixes.
+
+### Demo
+
+The demo site lives in `demo/` (`App.vue`, `docs.js`, `main.js`, `entry-server.js`); `pnpm build:demo` builds and pre-renders it. It is not part of the published package.
